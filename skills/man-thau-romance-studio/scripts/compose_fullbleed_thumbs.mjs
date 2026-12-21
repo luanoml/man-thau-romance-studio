@@ -16,11 +16,13 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const STUDIO_PKG = path.resolve(__dirname, "..", "..", "..", "studio", "package.json");
+const args = process.argv.slice(2);
+const sIdx = args.indexOf("--studio-dir");
+const studioDir = (sIdx !== -1 && args[sIdx + 1]) ? args[sIdx + 1] : path.resolve(__dirname, "..", "..", "..", "studio");
+const STUDIO_PKG = path.join(studioDir, "package.json");
 const require = createRequire(STUDIO_PKG);
 const { chromium } = require("playwright-core");
 
-const args = process.argv.slice(2);
 const mIdx = args.indexOf("--manifest");
 if (mIdx === -1 || !args[mIdx + 1]) {
   console.error("Usage: node compose_fullbleed_thumbs.mjs --manifest <manifest.json>");
