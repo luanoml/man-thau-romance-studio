@@ -15,20 +15,20 @@ Bộ **Antigravity Plugin + Skill + 2D Engine trọn gói** giúp tự động s
 
 Khi sang tài khoản hoặc máy tính mới, bạn chỉ cần gửi link GitHub của repo này cho Antigravity và nhắn đúng một câu:
 
-> **"Hãy cài plugin/skill từ link GitHub này vào Antigravity cho tôi: `<LINK_GITHUB_CỦA_BẠN>`"**
+> **"Hãy cài plugin/skill từ link GitHub này vào Antigravity cho tôi: `https://github.com/luanoml/man-thau-romance-studio.git`"**
 
 ### Hoặc cài thủ công bằng 2 dòng lệnh
 
 **Trên Windows (PowerShell):**
 ```powershell
-git clone <LINK_GITHUB_CỦA_BẠN> "$env:USERPROFILE\.gemini\config\plugins\man-thau-romance-studio"
+git clone https://github.com/luanoml/man-thau-romance-studio.git "$env:USERPROFILE\.gemini\config\plugins\man-thau-romance-studio"
 cd "$env:USERPROFILE\.gemini\config\plugins\man-thau-romance-studio\studio"
 .\SETUP-WINDOWS.bat
 ```
 
 **Trên macOS / Linux:**
 ```bash
-git clone <LINK_GITHUB_CỦA_BẠN> ~/.gemini/config/plugins/man-thau-romance-studio
+git clone https://github.com/luanoml/man-thau-romance-studio.git ~/.gemini/config/plugins/man-thau-romance-studio
 cd ~/.gemini/config/plugins/man-thau-romance-studio/studio
 chmod +x setup.sh && ./setup.sh
 ```
