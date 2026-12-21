@@ -1,0 +1,2159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Survival Studio 2D — Tool Tự Động Làm Hoạt Hình Sinh Tồn</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #172033;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0d9488;
+      --accent-hover: #14b8a6;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      height: 58px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #0d9488, #f59e0b);
+      color: #071018;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+    button {
+      padding: 7px 13px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    button:hover { background: #1e2b42; border-color: #3b4f73; }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      border-color: #14b8a6;
+      color: #ffffff;
+    }
+    button.primary:hover { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+    button.amber {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+    button.amber:hover { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.28); }
+    button.sm { padding: 4px 9px; font-size: 12px; }
+
+    select, input[type="text"], input[type="number"], textarea {
+      padding: 7px 10px;
+      width: 100%;
+    }
+    input[type="color"] {
+      width: 42px;
+      height: 32px;
+      padding: 2px;
+      cursor: pointer;
+    }
+    textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 270px 1fr 390px;
+      min-height: 0;
+    }
+
+    /* Left Storyboard Panel */
+    .left-panel {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .panel-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .scene-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scene-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .scene-card:hover { border-color: #475569; }
+    .scene-card.active {
+      border-color: var(--accent-hover);
+      background: rgba(13, 148, 136, 0.14);
+    }
+    .scene-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .scene-meta {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .scene-snippet {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 5px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .scene-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 7px;
+    }
+
+    /* Center Stage */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      background: #070a10;
+      min-height: 0;
+      padding: 14px 18px;
+      gap: 12px;
+    }
+    .stage-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pill-group {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .pill-btn {
+      background: transparent;
+      border: none;
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .canvas-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      background: #030508;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    #previewCanvas {
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+    }
+    .transport {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .transport-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #scrubber {
+      flex: 1;
+      accent-color: var(--accent-hover);
+      cursor: pointer;
+    }
+    .timecode {
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #fbbf24;
+      min-width: 118px;
+      text-align: right;
+    }
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #previewAudio { height: 30px; flex: 1; }
+
+    /* Right Inspector */
+    .right-panel {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .inspector-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: #0d1320;
+    }
+    .itab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 11px 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .itab.active {
+      color: #2dd4bf;
+      border-bottom-color: #14b8a6;
+      background: rgba(20, 184, 166, 0.08);
+    }
+    .inspector-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section {
+      background: rgba(23, 32, 51, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #fbbf24;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .actor-box {
+      background: #0d1422;
+      border: 1px solid #263248;
+      border-radius: 8px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .mascot-preview-box {
+      display: flex;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1e293b, #090d16);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .check-row input { width: auto; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 680px;
+      max-width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .progress-bar-bg {
+      height: 12px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0d9488, #f59e0b);
+      width: 0%;
+      transition: width 0.25s;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f766e;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      z-index: 120;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+    }
+    .toast.show { display: block; }
+    .status-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(20, 184, 166, 0.16);
+      color: #5eead4;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">2D SURVIVAL</span>
+      <span>Survival Studio</span>
+      <span id="voiceStatusPill" class="status-pill">Đang tải giọng...</span>
+      <span id="gpuStatusPill" class="status-pill" style="background:rgba(245,158,11,0.16); color:#fbbf24;">Kiểm tra GPU...</span>
+    </div>
+    <div class="toolbar">
+      <select id="projectSelect" style="width: 210px;"></select>
+      <button id="btnSave">💾 Lưu dự án</button>
+      <button id="btnScriptModal">📝 Dán kịch bản nhanh</button>
+      <button id="btnRender" class="amber">🎬 Xuất MP4 1080p + Thumbnail</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- LEFT: Storyboard -->
+    <aside class="left-panel">
+      <div class="panel-head">
+        <span>Phân cảnh (<span id="sceneCount">0</span>)</span>
+        <button id="btnAddScene" class="primary sm">+ Thêm cảnh</button>
+      </div>
+      <div id="sceneList" class="scene-list"></div>
+    </aside>
+
+    <!-- CENTER: Live Preview -->
+    <main class="center-stage">
+      <div class="stage-tabs">
+        <div class="pill-group">
+          <button id="modeVideoBtn" class="pill-btn active">🎥 Xem trước Video (16:9)</button>
+          <button id="modeThumbBtn" class="pill-btn">🖼️ Xem trước Thumbnail (1280×720)</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <label class="check-row" style="font-size:12px; color:#cbd5e1;">
+            <input type="checkbox" id="chkPreviewCaptions" /> Hiện phụ đề
+          </label>
+          <button id="btnDownloadThumb" class="sm">⬇️ Tải Thumbnail PNG</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="previewCanvas" width="1920" height="1080"></canvas>
+      </div>
+
+      <div class="transport">
+        <div class="transport-row">
+          <button id="btnPlay" class="primary" style="min-width:96px;">▶ Phát</button>
+          <button id="btnPrevScene" class="sm">⏮</button>
+          <button id="btnNextScene" class="sm">⏭</button>
+          <input id="scrubber" type="range" min="0" max="60" step="0.05" value="0" />
+          <span id="timecode" class="timecode">00:00.0 / 00:00.0</span>
+        </div>
+        <div class="audio-bar">
+          <button id="btnTestVoice" class="sm primary">🔊 Nghe thử VieNeu cảnh này</button>
+          <audio id="previewAudio" controls></audio>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT: Inspector -->
+    <aside class="right-panel">
+      <div class="inspector-tabs">
+        <button class="itab active" data-tab="scene">Cảnh</button>
+        <button class="itab" data-tab="mascot">Nhân vật</button>
+        <button class="itab" data-tab="tts">Giọng đọc</button>
+        <button class="itab" data-tab="ai">AI API</button>
+        <button class="itab" data-tab="thumb">Thumb</button>
+      </div>
+      <div id="inspectorBody" class="inspector-body"></div>
+    </aside>
+  </div>
+
+  <!-- Quick Script Modal -->
+  <div id="scriptModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">📝 Tạo nhanh phân cảnh từ kịch bản văn bản</h3>
+        <button class="sm" onclick="closeModal('scriptModal')">✕</button>
+      </div>
+      <p style="margin:0; font-size:12.5px; color:var(--muted);">
+        Dán kịch bản tiếng Việt của bạn vào ô bên dưới (mỗi đoạn xuống dòng = 1 cảnh). Tool sẽ tự động nhận diện từ khóa (<i>cầu thang, radio, im lặng, chia nước, siêu thị, chọn A hay B...</i>) để gán bối cảnh, nhân vật, zombie và hiệu ứng âm thanh.
+      </p>
+      <div class="field">
+        <label>Tên tập phim</label>
+        <input id="quickTitle" type="text" value="Zombie Bùng Phát: 30 Ngày Kẹt Trong Siêu Thị (Phần 1)" />
+      </div>
+      <div class="field">
+        <label>Nội dung kịch bản (mỗi dòng 1 cảnh)</label>
+        <textarea id="quickScript" style="min-height: 220px;" placeholder="Đêm đầu tiên. 10 giờ tối, siêu thị vừa đóng cửa thì còi báo động hú vang...&#10;&#10;Ngày 4. Trong kho chỉ còn 3 chai nước nhỏ và ít lương khô..."></textarea>
+      </div>
+      <label class="check-row" style="color:#5eead4;">
+        <input type="checkbox" id="chkAutoAssets" checked />
+        Tự động chọn nhân vật phù hợp trong thư viện + tự vẽ thêm nhân vật phụ, bối cảnh 2D & đồ dùng mới nếu ngoài 41 mẫu
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button onclick="closeModal('scriptModal')">Hủy</button>
+        <button id="btnGenerateScenes" class="primary">✨ Tạo Storyboard tự động</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Render Progress Modal -->
+  <div id="renderModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">🎬 Xuất Video MP4 1080p & Thumbnail</h3>
+        <button class="sm" onclick="closeModal('renderModal')">✕</button>
+      </div>
+      <div id="renderMessage" style="font-size:13.5px; font-weight:600; color:#fbbf24;">Đang chuẩn bị...</div>
+      <div class="progress-bar-bg">
+        <div id="renderProgressFill" class="progress-bar-fill"></div>
+      </div>
+      <div id="renderOutputBox" style="display:none; flex-direction:column; gap:10px; margin-top:6px;">
+        <video id="renderedVideo" controls style="width:100%; border-radius:10px; border:1px solid var(--border); background:#000;"></video>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a id="dlMp4" download style="text-decoration:none;"><button class="primary">⬇️ Tải MP4 1080p</button></a>
+          <a id="dlThumb" download style="text-decoration:none;"><button class="amber">⬇️ Tải Thumbnail PNG</button></a>
+          <a id="dlSrt" download style="text-decoration:none;"><button>⬇️ Tải Phụ đề (.SRT)</button></a>
+        </div>
+        <img id="renderedThumbImg" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { renderStoryFrame, computeTimeline } from "/engine/renderer.js";
+    import { renderThumbnail } from "/engine/thumbnail.js";
+    import { DEFAULT_MASCOT, PRESET_CAST, drawCharacter } from "/engine/characters.js";
+    import { BACKGROUND_LIST } from "/engine/backgrounds.js";
+    import { preloadCustomAssets, getCustomPropImage } from "/engine/custom-assets.js";
+
+    const SFX_OPTIONS = [
+      { id: "", label: "Không có SFX" },
+      { id: "alarm", label: "Còi báo động (alarm)" },
+      { id: "footsteps", label: "Tiếng bước chân (footsteps)" },
+      { id: "heartbeat", label: "Nhịp tim căng thẳng (heartbeat)" },
+      { id: "zombie_groan", label: "Tiếng zombie rên (zombie_groan)" },
+      { id: "radio_static", label: "Sóng radio rè (radio_static)" },
+      { id: "door_creak", label: "Cửa kẹt (door_creak)" },
+      { id: "day_boom", label: "Tiếng trầm chuyển ngày (day_boom)" },
+      { id: "engine_rumble", label: "Tiếng xe chạy (engine_rumble)" },
+      { id: "rain_soft", label: "🌧️ Mưa rơi nhẹ lãng mạn (rain_soft)" },
+      { id: "heart_chime", label: "🎹 Chuông piano dịu dàng (heart_chime)" },
+      { id: "page_turn", label: "📖 Lật trang hồi ức (page_turn)" },
+      { id: "whoosh", label: "Chuyển cảnh nhẹ (whoosh)" },
+    ];
+
+    const POSES = ["idle", "walk", "sneak", "run", "shush", "crouch", "point", "fallen"];
+    const FX_OPTIONS = [
+      { id: "", label: "Không hiệu ứng đặc biệt" },
+      { id: "fire_alarm", label: "🚨 Chớp đỏ báo cháy (fire_alarm)" },
+      { id: "glass_shatter", label: "💥 Vỡ kính bay mảnh (glass_shatter)" },
+      { id: "darkness", label: "🌑 Bóng tối tầng hầm (darkness)" },
+      { id: "door_pound", label: "💢 Sóng rung đập cửa (door_pound)" },
+      { id: "rain_heavy", label: "🌧️ Mưa rơi buồn bã (rain_heavy)" },
+      { id: "petals", label: "🌸 Cánh hoa anh đào bay (petals)" },
+      { id: "warm_bokeh", label: "✨ Ánh sáng bokeh ấm áp (warm_bokeh)" },
+      { id: "flashback", label: "🎞️ Khung hồi ức sepia (flashback)" },
+    ];
+    const EXPRESSIONS = ["calm", "worried", "scared", "determined", "shocked", "angry", "crying", "heartbroken", "blush", "gentle_smile"];
+    const PROPS = ["none", "flashlight", "crowbar", "medkit", "water_bottle", "radio", "umbrella", "bouquet", "ring_box", "letter", "coffee_cup"];
+    const HAIR_STYLES = [
+      { id: "spiky", label: "Tóc dựng năng động" },
+      { id: "side_part", label: "Tóc rẽ ngôi gọn / Tổng tài" },
+      { id: "messy", label: "Tóc rối sinh tồn" },
+      { id: "ponytail", label: "Tóc buộc đuôi ngựa" },
+      { id: "long_wavy", label: "Tóc dài uốn sóng (Nữ chính)" },
+      { id: "bob", label: "Tóc bob ngắn" },
+      { id: "elder_cap", label: "Đội mũ lưỡi trai" },
+    ];
+    const OUTFIT_STYLES = [
+      { id: "tactical_hoodie", label: "Áo khoác sinh tồn (zip + túi)" },
+      { id: "suit", label: "Vest Tổng Tài (có cà vạt)" },
+      { id: "evening_dress", label: "Váy dài dịu dàng (Ngôn tình)" },
+      { id: "hoodie", label: "Áo Hoodie trơn" },
+      { id: "jacket", label: "Áo Jacket khóa kéo" },
+      { id: "shirt", label: "Áo sơ mi / Đồng phục" },
+      { id: "labcoat", label: "Áo Blouse bác sĩ" },
+      { id: "apron", label: "Tạp dề đầu bếp" },
+      { id: "skirt_top", label: "Áo + Chân váy" },
+    ];
+    const ACCESSORIES = [
+      { id: "backpack", label: "Ba lô sinh tồn" },
+      { id: "glasses", label: "Kính cận" },
+      { id: "scarf", label: "Khăn quàng cổ" },
+      { id: "cap", label: "Mũ lưỡi trai" },
+      { id: "headband", label: "Băng đô" },
+      { id: "none", label: "Không phụ kiện" },
+    ];
+    const MASCOT_PRESETS = [
+      {
+        label: "Kỹ sư Sinh Tồn (Xanh Ngọc)",
+        data: { name: "Minh", role: "kỹ sư điện · trực ca đêm", badgeColor: "#0f766e", hairStyle: "spiky", hairColor: "#141820", outfitStyle: "tactical_hoodie", topColor: "#0d9488", accentColor: "#f59e0b", bottomColor: "#334155", accessory: "backpack", prop: "flashlight" },
+      },
+      {
+        label: "Thợ Săn Đêm (Đỏ Đô)",
+        data: { name: "Khang", role: "người sống sót đơn độc", badgeColor: "#b91c1c", hairStyle: "messy", hairColor: "#111827", outfitStyle: "jacket", topColor: "#991b1b", accentColor: "#facc15", bottomColor: "#1f2937", accessory: "scarf", prop: "crowbar" },
+      },
+      {
+        label: "Sinh Viên IT (Xanh Dương)",
+        data: { name: "Nam", role: "sinh viên năm 3 · trực lab", badgeColor: "#1d4ed8", hairStyle: "side_part", hairColor: "#1e1b18", outfitStyle: "hoodie", topColor: "#2563eb", accentColor: "#38bdf8", bottomColor: "#1e293b", accessory: "glasses", prop: "flashlight" },
+      },
+      {
+        label: "Nữ Bác Sĩ Dã Chiến",
+        data: { name: "Linh", role: "bác sĩ cấp cứu", badgeColor: "#be185d", hairStyle: "ponytail", hairColor: "#18181b", outfitStyle: "labcoat", topColor: "#e2e8f0", accentColor: "#10b981", bottomColor: "#334155", accessory: "glasses", prop: "medkit" },
+      },
+    ];
+
+    let project = null;
+    let selectedSceneIdx = 0;
+    let activeTab = "scene";
+    let previewMode = "video"; // video | thumbnail
+    let currentTime = 0;
+    let isPlaying = false;
+    let lastRaf = 0;
+    let voiceCatalog = { vieneuAvailable: false, vieneuVoices: [], edgeVoices: [] };
+    let aiConfig = { provider: "free", model: "", baseUrl: "", hasApiKey: false, maskedKey: "", defaults: {} };
+    let gpuStatus = { gpu: false, encoder: "libx264", encoderLabel: "CPU (libx264)" };
+    let lastThumbConcepts = [];
+
+    function getAllBackgroundOptions() {
+      const custom = Object.values(project?.customBackgrounds || {}).map((b) => ({
+        id: b.id,
+        name: `✨ ${b.name} (AI tạo)`,
+      }));
+      return [...custom, ...BACKGROUND_LIST];
+    }
+
+    function getAllPropOptions() {
+      const custom = Object.values(project?.customProps || {}).map((p) => ({
+        id: p.id,
+        label: `🧰 ${p.name}`,
+      }));
+      const builtIn = PROPS.map((p) => ({ id: p, label: p }));
+      return [...builtIn, ...custom];
+    }
+
+    const canvas = document.getElementById("previewCanvas");
+    const ctx = canvas.getContext("2d");
+    const scrubber = document.getElementById("scrubber");
+    const timecodeEl = document.getElementById("timecode");
+    const sceneListEl = document.getElementById("sceneList");
+    const inspectorEl = document.getElementById("inspectorBody");
+
+    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+    function showToast(msg, ms = 2400) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), ms);
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, "0");
+      return `${String(m).padStart(2, "0")}:${s}`;
+    }
+
+    function drawCurrentFrame() {
+      if (!project) return;
+      if (previewMode === "thumbnail") {
+        if (canvas.width !== 1280) {
+          canvas.width = 1280;
+          canvas.height = 720;
+        }
+        renderThumbnail(ctx, project);
+      } else {
+        if (canvas.width !== 1920) {
+          canvas.width = 1920;
+          canvas.height = 1080;
+        }
+        const tl = computeTimeline(project);
+        scrubber.max = String(tl.totalDuration);
+        scrubber.value = String(Math.min(currentTime, tl.totalDuration));
+        timecodeEl.textContent = `${fmtTime(currentTime)} / ${fmtTime(tl.totalDuration)}`;
+        renderStoryFrame(ctx, project, currentTime, {
+          showCaptions: document.getElementById("chkPreviewCaptions").checked,
+        });
+      }
+    }
+
+    function tick(now) {
+      if (isPlaying && project && previewMode === "video") {
+        const dt = lastRaf ? Math.min(0.1, (now - lastRaf) / 1000) : 0;
+        lastRaf = now;
+        const tl = computeTimeline(project);
+        currentTime += dt;
+        if (currentTime >= tl.totalDuration) {
+          currentTime = 0;
+          isPlaying = false;
+          document.getElementById("btnPlay").textContent = "▶ Phát";
+        }
+        // Sync active scene selection highlight while playing
+        const activeSc = tl.scenes.find((s) => currentTime >= s.start && currentTime < s.end);
+        if (activeSc && activeSc.index !== selectedSceneIdx) {
+          selectedSceneIdx = activeSc.index;
+          renderSceneList();
+          if (activeTab === "scene") renderInspector();
+        }
+        drawCurrentFrame();
+      } else {
+        lastRaf = now;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    function jumpToScene(idx) {
+      if (!project || !project.scenes.length) return;
+      selectedSceneIdx = Math.max(0, Math.min(project.scenes.length - 1, idx));
+      const tl = computeTimeline(project);
+      currentTime = (tl.scenes[selectedSceneIdx]?.start || 0) + 0.6;
+      renderSceneList();
+      renderInspector();
+      drawCurrentFrame();
+    }
+
+    function renderSceneList() {
+      if (!project) return;
+      const tl = computeTimeline(project);
+      document.getElementById("sceneCount").textContent = String(project.scenes.length);
+      sceneListEl.innerHTML = "";
+
+      project.scenes.forEach((sc, idx) => {
+        const bgObj = BACKGROUND_LIST.find((b) => b.id === sc.background);
+        const card = document.createElement("div");
+        card.className = `scene-card ${idx === selectedSceneIdx ? "active" : ""}`;
+        card.innerHTML = `
+          <div class="scene-card-top">
+            <span>#${idx + 1} · ${escapeHtml(sc.label || "Cảnh mới")}</span>
+            <span style="color:#fbbf24;">${Number(sc.duration || 5).toFixed(1)}s</span>
+          </div>
+          <div class="scene-meta">
+            <span>${escapeHtml(bgObj ? bgObj.name : sc.background)}</span>
+            <span>${fmtTime(tl.scenes[idx]?.start || 0)}</span>
+          </div>
+          <div class="scene-snippet">${escapeHtml(sc.narration || "(Chưa có lời thuyết minh)")}</div>
+          <div class="scene-actions">
+            <button class="sm" data-act="up">↑</button>
+            <button class="sm" data-act="down">↓</button>
+            <button class="sm" data-act="dup">Nhân đôi</button>
+            <button class="sm danger" data-act="del">Xóa</button>
+          </div>
+        `;
+        card.addEventListener("click", (e) => {
+          const act = e.target?.dataset?.act;
+          if (!act) {
+            jumpToScene(idx);
+            return;
+          }
+          e.stopPropagation();
+          if (act === "up" && idx > 0) {
+            [project.scenes[idx - 1], project.scenes[idx]] = [project.scenes[idx], project.scenes[idx - 1]];
+            jumpToScene(idx - 1);
+          } else if (act === "down" && idx < project.scenes.length - 1) {
+            [project.scenes[idx + 1], project.scenes[idx]] = [project.scenes[idx], project.scenes[idx + 1]];
+            jumpToScene(idx + 1);
+          } else if (act === "dup") {
+            const copy = structuredClone(sc);
+            copy.id = `scene-${Date.now()}`;
+            copy.label = `${sc.label || "Cảnh"} (bản sao)`;
+            project.scenes.splice(idx + 1, 0, copy);
+            jumpToScene(idx + 1);
+          } else if (act === "del" && project.scenes.length > 1) {
+            project.scenes.splice(idx, 1);
+            jumpToScene(Math.max(0, idx - 1));
+          }
+        });
+        sceneListEl.appendChild(card);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderInspector() {
+      if (!project) return;
+      inspectorEl.innerHTML = "";
+      if (activeTab === "scene") renderSceneTab();
+      else if (activeTab === "mascot") renderMascotTab();
+      else if (activeTab === "tts") renderTtsTab();
+      else if (activeTab === "ai") renderAiTab();
+      else if (activeTab === "thumb") renderThumbTab();
+    }
+
+    function renderSceneTab() {
+      const sc = project.scenes[selectedSceneIdx];
+      if (!sc) return;
+
+      const dayTitle = typeof sc.dayBanner === "string" ? sc.dayBanner : sc.dayBanner?.title || "";
+      const daySub = typeof sc.dayBanner === "object" && sc.dayBanner ? sc.dayBanner.subtitle || "" : "";
+
+      const allBgs = getAllBackgroundOptions();
+      const allProps = getAllPropOptions();
+
+      inspectorEl.innerHTML = `
+        <div class="section">
+          <div class="section-title">Cấu hình cảnh #${selectedSceneIdx + 1}</div>
+          <div class="field">
+            <label>Tên cảnh</label>
+            <input id="fLabel" type="text" value="${escapeHtml(sc.label || "")}" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Bối cảnh 2D (${allBgs.length} mẫu)</label>
+              <select id="fBg">
+                ${allBgs.map((b) => `<option value="${escapeHtml(b.id)}" ${b.id === sc.background ? "selected" : ""}>${escapeHtml(b.name)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label>Thời lượng xem trước (giây)</label>
+              <input id="fDur" type="number" min="2" max="60" step="0.5" value="${Number(sc.duration || 6)}" />
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input id="fNewBgDesc" type="text" placeholder="Mô tả bối cảnh mới (VD: Phòng thí nghiệm virus xanh)..." style="flex:1;" />
+            <button id="btnAiGenBg" class="sm amber" style="white-space:nowrap;">✨ AI vẽ nền mới</button>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Biển tên phòng / Tầng</label>
+              <input id="fRoom" type="text" placeholder="VD: PHÒNG CẤP CỨU" value="${escapeHtml(sc.roomLabel || sc.floorLabel || "")}" />
+            </div>
+            <div class="field">
+              <label>Hiệu ứng âm thanh (SFX)</label>
+              <select id="fSfx">
+                ${SFX_OPTIONS.map((o) => `<option value="${o.id}" ${o.id === (sc.sfx || "") ? "selected" : ""}>${o.label}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Hiệu ứng hình ảnh đặc biệt (Scene FX)</label>
+            <select id="fFx">
+              ${FX_OPTIONS.map((o) => `<option value="${o.id}" ${o.id === (sc.fx || "") ? "selected" : ""}>${o.label}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Lời thuyết minh / Thoại (VieNeu-TTS)</div>
+          <textarea id="fNarration" rows="4" placeholder="Nhập lời kể chuyện tiếng Việt cho cảnh này...">${escapeHtml(sc.narration || "")}</textarea>
+          <div class="grid-2">
+            <div class="field">
+              <label>Chữ luật sinh tồn (đầu màn hình)</label>
+              <input id="fRule" type="text" placeholder="VD: THANG MÁY ĐÃ TẮT" value="${escapeHtml(sc.ruleHeader || "")}" />
+            </div>
+            <div class="field">
+              <label>Banner Ngày (giữa màn hình)</label>
+              <input id="fDayTitle" type="text" placeholder="VD: NGÀY 4" value="${escapeHtml(dayTitle)}" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Phụ đề Banner Ngày</label>
+            <input id="fDaySub" type="text" placeholder="VD: 23:45 · BỆNH VIỆN KHU B" value="${escapeHtml(daySub)}" />
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            <span>Nhân vật trong cảnh</span>
+            <button id="btnAddActor" class="sm primary">+ Thêm</button>
+          </div>
+          <div id="actorsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            <span>Zombie trong cảnh</span>
+            <button id="btnAddZombie" class="sm danger">+ Thêm Zombie</button>
+          </div>
+          <div id="zombiesContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      `;
+
+      const bind = (id, fn) => document.getElementById(id).addEventListener("input", (e) => { fn(e.target.value); renderSceneList(); drawCurrentFrame(); });
+      bind("fLabel", (v) => (sc.label = v));
+      bind("fBg", (v) => (sc.background = v));
+      bind("fDur", (v) => (sc.duration = Math.max(2, Number(v) || 5)));
+      bind("fRoom", (v) => { sc.roomLabel = v; sc.floorLabel = v; });
+      bind("fSfx", (v) => (sc.sfx = v));
+      bind("fFx", (v) => (sc.fx = v));
+      bind("fNarration", (v) => (sc.narration = v));
+      bind("fRule", (v) => (sc.ruleHeader = v));
+      bind("fDayTitle", (v) => {
+        if (!v.trim()) delete sc.dayBanner;
+        else sc.dayBanner = { title: v, subtitle: document.getElementById("fDaySub").value };
+      });
+      bind("fDaySub", (v) => {
+        const t = document.getElementById("fDayTitle").value;
+        if (t.trim()) sc.dayBanner = { title: t, subtitle: v };
+      });
+
+      document.getElementById("btnAiGenBg").addEventListener("click", async () => {
+        const desc = document.getElementById("fNewBgDesc").value.trim() || sc.label || sc.narration?.slice(0, 40) || "Khu vực sinh tồn mới";
+        const btn = document.getElementById("btnAiGenBg");
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang vẽ...";
+        try {
+          const resp = await fetch("/api/ai-generate-bg", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ description: desc, project }),
+          }).then((r) => r.json());
+          if (resp.ok && resp.background) {
+            project.customBackgrounds = project.customBackgrounds || {};
+            project.customBackgrounds[resp.background.id] = resp.background;
+            sc.background = resp.background.id;
+            await preloadCustomAssets(project);
+            renderSceneList();
+            renderInspector();
+            drawCurrentFrame();
+            showToast(resp.warning || `AI đã tạo bối cảnh mới: ${resp.background.name} (${resp.mode})!`, 3200);
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "✨ AI vẽ nền mới";
+        }
+      });
+
+      // Render actors list (Hero + AI-created project.cast + Built-in presets)
+      sc.actors = sc.actors || [];
+      const actorsBox = document.getElementById("actorsContainer");
+      const customCastEntries = Object.entries(project.cast || {});
+      const customCastIds = new Set(customCastEntries.map(([k]) => k));
+      const actorIds = [
+        { id: "hero", label: `⭐ ${project.channel?.mascot?.name || "Mascot chính"} (Mascot kênh)` },
+        ...customCastEntries.map(([k, v]) => ({ id: k, label: `🤖 ${v.name} (${v.role || "nhân vật phụ"})` })),
+        ...Object.entries(PRESET_CAST)
+          .filter(([k]) => !customCastIds.has(k))
+          .map(([k, v]) => ({ id: k, label: `${v.name} (${v.role})` })),
+      ];
+
+      sc.actors.forEach((a, ai) => {
+        const div = document.createElement("div");
+        div.className = "actor-box";
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+            <select data-k="id" style="flex:1;">
+              ${actorIds.map((o) => `<option value="${o.id}" ${o.id === a.id ? "selected" : ""}>${o.label}</option>`).join("")}
+            </select>
+            <button class="sm danger" data-del="${ai}">Xóa</button>
+          </div>
+          <div class="grid-3">
+            <select data-k="pose">${POSES.map((p) => `<option value="${p}" ${p === (a.pose || "idle") ? "selected" : ""}>Tư thế: ${p}</option>`).join("")}</select>
+            <select data-k="expression">${EXPRESSIONS.map((e) => `<option value="${e}" ${e === (a.expression || "calm") ? "selected" : ""}>Mặt: ${e}</option>`).join("")}</select>
+            <select data-k="prop">${allProps.map((pr) => `<option value="${escapeHtml(pr.id)}" ${pr.id === (a.prop || "none") ? "selected" : ""}>Đồ: ${escapeHtml(pr.label)}</option>`).join("")}</select>
+          </div>
+          <div class="grid-3">
+            <input type="number" data-k="x" title="Vị trí X bắt đầu" value="${Math.round(a.x ?? 720)}" />
+            <input type="number" data-k="toX" title="Vị trí X kết thúc" value="${Math.round(a.toX ?? a.x ?? 720)}" />
+            <input type="number" data-k="y" title="Độ cao chân Y" value="${Math.round(a.y ?? 825)}" />
+          </div>
+          <div style="display:flex; gap:12px; align-items:center; font-size:12px;">
+            <label class="check-row"><input type="checkbox" data-k="facingLeft" ${a.facing === -1 ? "checked" : ""}/> Quay trái</label>
+            <label class="check-row"><input type="checkbox" data-k="flashlightOn" ${a.flashlightOn ? "checked" : ""}/> Bật đèn pin</label>
+            <label class="check-row"><input type="checkbox" data-k="showPill" ${a.showPill ? "checked" : ""}/> Thẻ tên</label>
+          </div>
+        `;
+        div.querySelectorAll("select, input").forEach((el) => {
+          el.addEventListener("input", () => {
+            const k = el.dataset.k;
+            if (k === "facingLeft") a.facing = el.checked ? -1 : 1;
+            else if (k === "flashlightOn" || k === "showPill") a[k] = el.checked;
+            else if (k === "x" || k === "toX" || k === "y") a[k] = Number(el.value);
+            else a[k] = el.value;
+            drawCurrentFrame();
+          });
+        });
+        div.querySelector("[data-del]").addEventListener("click", () => {
+          sc.actors.splice(ai, 1);
+          renderInspector();
+          drawCurrentFrame();
+        });
+        actorsBox.appendChild(div);
+      });
+
+      document.getElementById("btnAddActor").addEventListener("click", () => {
+        sc.actors.push({ id: sc.actors.length ? "doctor" : "hero", x: 640, toX: 740, y: 825, scale: 1.15, facing: 1, pose: "walk", expression: "worried", prop: "flashlight", flashlightOn: false });
+        renderInspector();
+        drawCurrentFrame();
+      });
+
+      // Zombies list
+      sc.zombies = sc.zombies || [];
+      const zBox = document.getElementById("zombiesContainer");
+      sc.zombies.forEach((z, zi) => {
+        const row = document.createElement("div");
+        row.className = "actor-box";
+        row.innerHTML = `
+          <div class="grid-3">
+            <input type="number" data-k="x" value="${Math.round(z.x ?? 1400)}" title="X bắt đầu" />
+            <input type="number" data-k="y" value="${Math.round(z.y ?? 825)}" title="Y chân" />
+            <button class="sm danger" data-zdel="${zi}">Xóa #${zi + 1}</button>
+          </div>
+          <label class="check-row"><input type="checkbox" data-k="silhouette" ${z.silhouette !== false ? "checked" : ""}/> Dạng bóng đen làm mờ (blur)</label>
+        `;
+        row.querySelectorAll("input").forEach((el) => {
+          el.addEventListener("input", () => {
+            const k = el.dataset.k;
+            if (k === "silhouette") z.silhouette = el.checked;
+            else {
+              z[k] = Number(el.value);
+              if (k === "x") z.toX = z.x - 50;
+            }
+            drawCurrentFrame();
+          });
+        });
+        row.querySelector("[data-zdel]").addEventListener("click", () => {
+          sc.zombies.splice(zi, 1);
+          renderInspector();
+          drawCurrentFrame();
+        });
+        zBox.appendChild(row);
+      });
+
+      document.getElementById("btnAddZombie").addEventListener("click", () => {
+        sc.zombies.push({ x: 1450, toX: 1380, y: sc.background === "stairwell_cutaway" ? 538 : 825, scale: 1.1, facing: -1, silhouette: true });
+        renderInspector();
+        drawCurrentFrame();
+      });
+    }
+
+    function renderMascotTab() {
+      project.channel = project.channel || { name: "KÊNH SINH TỒN", mascot: { ...DEFAULT_MASCOT } };
+      project.cast = project.cast || {};
+      project.customProps = project.customProps || {};
+      const m = project.channel.mascot;
+      const castEntries = Object.entries(project.cast);
+      const customPropEntries = Object.entries(project.customProps);
+      const allPropOpts = getAllPropOptions();
+
+      inspectorEl.innerHTML = `
+        <div class="section" style="border-color:#0d9488; background:rgba(13,148,136,0.10);">
+          <div class="section-title" style="color:#5eead4;">
+            <span>🤖 Nhân vật phụ AI tự tạo (${castEntries.length})</span>
+            <button id="btnAddManualNpc" class="sm">+ Thủ công</button>
+          </div>
+          <p style="margin:0; font-size:12px; color:var(--muted); line-height:1.4;">
+            Bấm nút bên dưới để AI đọc toàn bộ kịch bản hiện tại và <b>tự động tạo hình dàn nhân vật phụ mới</b> (tên, chức danh, tóc, trang phục, màu sắc, đồ cầm tay) theo đúng cốt truyện.
+          </p>
+          <button id="btnAiGenCast" class="amber">✨ AI tự tạo nhân vật phụ từ kịch bản</button>
+          <div id="castListBox" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;"></div>
+        </div>
+
+        <div class="section" style="border-color:#f59e0b; background:rgba(245,158,11,0.08);">
+          <div class="section-title">🧰 Đồ dùng / Vật phẩm mới do AI tạo (${customPropEntries.length})</div>
+          <div style="display:flex; gap:6px;">
+            <input id="newPropDesc" type="text" placeholder="VD: Ống nghiệm thuốc giải, bình cứu hỏa, dao rựa..." style="flex:1;" />
+            <button id="btnAiGenProp" class="sm amber" style="white-space:nowrap;">✨ AI vẽ đồ</button>
+          </div>
+          <div id="customPropsBox" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div class="mascot-preview-box">
+          <canvas id="mascotCanvas" width="240" height="250"></canvas>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Chọn nhanh mẫu Mascot chính</div>
+          <div class="grid-2" id="presetBtns"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Danh tính Kênh & Mascot chính</div>
+          <div class="field"><label>Tên kênh (Watermark góc phải)</label><input id="mChName" type="text" value="${escapeHtml(project.channel.name || "")}" /></div>
+          <div class="grid-2">
+            <div class="field"><label>Tên nhân vật chính</label><input id="mName" type="text" value="${escapeHtml(m.name || "")}" /></div>
+            <div class="field"><label>Chức danh (trên thẻ tên)</label><input id="mRole" type="text" value="${escapeHtml(m.role || "")}" /></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Tùy biến ngoại hình Mascot chính</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Kiểu tóc</label>
+              <select id="mHair">${HAIR_STYLES.map((h) => `<option value="${h.id}" ${h.id === m.hairStyle ? "selected" : ""}>${h.label}</option>`).join("")}</select>
+            </div>
+            <div class="field">
+              <label>Trang phục</label>
+              <select id="mOutfit">${OUTFIT_STYLES.map((o) => `<option value="${o.id}" ${o.id === m.outfitStyle ? "selected" : ""}>${o.label}</option>`).join("")}</select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Phụ kiện</label>
+              <select id="mAcc">${ACCESSORIES.map((a) => `<option value="${a.id}" ${a.id === m.accessory ? "selected" : ""}>${a.label}</option>`).join("")}</select>
+            </div>
+            <div class="field">
+              <label>Vật cầm tay mặc định</label>
+              <select id="mProp">${allPropOpts.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === m.prop ? "selected" : ""}>${escapeHtml(p.label)}</option>`).join("")}</select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="color-row"><span>Màu áo chính</span><input id="cTop" type="color" value="${m.topColor || "#0d9488"}" /></div>
+            <div class="color-row"><span>Màu viền / điểm nhấn</span><input id="cAccent" type="color" value="${m.accentColor || "#f59e0b"}" /></div>
+            <div class="color-row"><span>Màu quần</span><input id="cBottom" type="color" value="${m.bottomColor || "#334155"}" /></div>
+            <div class="color-row"><span>Màu tóc</span><input id="cHair" type="color" value="${m.hairColor || "#141820"}" /></div>
+            <div class="color-row"><span>Màu da</span><input id="cSkin" type="color" value="${m.skinColor || "#f3cdb0"}" /></div>
+            <div class="color-row"><span>Màu thẻ tên</span><input id="cBadge" type="color" value="${m.badgeColor || "#0f766e"}" /></div>
+          </div>
+        </div>
+      `;
+
+      // Render supporting cast cards with live mini 2D portraits
+      const castBox = document.getElementById("castListBox");
+      if (!castEntries.length) {
+        castBox.innerHTML = `<div style="font-size:11.5px; color:var(--muted); font-style:italic;">Chưa có nhân vật phụ riêng. Bấm nút trên để AI tự tạo theo kịch bản!</div>`;
+      } else {
+        castEntries.forEach(([cid, npc]) => {
+          const card = document.createElement("div");
+          card.className = "actor-box";
+          card.innerHTML = `
+            <div style="display:flex; gap:8px; align-items:center;">
+              <canvas data-npc-canvas="${escapeHtml(cid)}" width="68" height="82" style="background:#090d16; border:1px solid #263248; border-radius:7px; flex-shrink:0;"></canvas>
+              <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+                <input type="text" data-k="name" value="${escapeHtml(npc.name || cid)}" placeholder="Tên nhân vật" />
+                <input type="text" data-k="role" value="${escapeHtml(npc.role || "")}" placeholder="Chức danh / Vai trò" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <select data-k="hairStyle">${HAIR_STYLES.map((h) => `<option value="${h.id}" ${h.id === npc.hairStyle ? "selected" : ""}>${h.label}</option>`).join("")}</select>
+              <select data-k="outfitStyle">${OUTFIT_STYLES.map((o) => `<option value="${o.id}" ${o.id === npc.outfitStyle ? "selected" : ""}>${o.label}</option>`).join("")}</select>
+            </div>
+            <div class="grid-3">
+              <select data-k="accessory">${ACCESSORIES.map((a) => `<option value="${a.id}" ${a.id === npc.accessory ? "selected" : ""}>${a.label}</option>`).join("")}</select>
+              <select data-k="prop">${PROPS.map((pr) => `<option value="${pr}" ${pr === npc.prop ? "selected" : ""}>Đồ: ${pr}</option>`).join("")}</select>
+              <div style="display:flex; gap:4px; align-items:center; justify-content:flex-end;">
+                <input type="color" data-k="topColor" title="Màu áo" value="${npc.topColor || "#2563eb"}" />
+                <input type="color" data-k="accentColor" title="Màu nhấn" value="${npc.accentColor || "#facc15"}" />
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; justify-content:space-between;">
+              <button class="sm primary" data-put-scene="${escapeHtml(cid)}">+ Đưa vào cảnh #${selectedSceneIdx + 1}</button>
+              <button class="sm danger" data-del-npc="${escapeHtml(cid)}">Xóa</button>
+            </div>
+          `;
+          const drawMini = () => {
+            const c = card.querySelector(`[data-npc-canvas]`);
+            if (!c) return;
+            const cctx = c.getContext("2d");
+            cctx.clearRect(0, 0, c.width, c.height);
+            drawCharacter(cctx, npc, { x: 33, y: 76, scale: 0.34, facing: 1, pose: "idle", expression: "calm", prop: npc.prop || "none", t: 0.5 });
+          };
+          card.querySelectorAll("input, select").forEach((el) => {
+            el.addEventListener("input", () => {
+              npc[el.dataset.k] = el.value;
+              drawMini();
+              drawCurrentFrame();
+            });
+          });
+          card.querySelector("[data-put-scene]").addEventListener("click", () => {
+            const sc = project.scenes[selectedSceneIdx];
+            if (!sc) return;
+            sc.actors = sc.actors || [];
+            sc.actors.push({
+              id: cid,
+              x: 480 + (sc.actors.length % 3) * 140,
+              toX: 540 + (sc.actors.length % 3) * 140,
+              y: sc.background === "stairwell_cutaway" ? 840 : sc.background === "glass_skybridge" ? 582 : 825,
+              scale: sc.background === "glass_skybridge" ? 0.94 : 1.12,
+              facing: 1,
+              pose: "walk",
+              expression: "worried",
+              prop: npc.prop || "none",
+              showPill: true,
+            });
+            drawCurrentFrame();
+            showToast(`Đã đưa ${npc.name} vào cảnh #${selectedSceneIdx + 1}!`);
+          });
+          card.querySelector("[data-del-npc]").addEventListener("click", () => {
+            delete project.cast[cid];
+            renderMascotTab();
+            drawCurrentFrame();
+          });
+          castBox.appendChild(card);
+          drawMini();
+        });
+      }
+
+      document.getElementById("btnAiGenCast").addEventListener("click", async () => {
+        const btn = document.getElementById("btnAiGenCast");
+        const fullScript = (project.scenes || []).map((s) => s.narration || "").filter(Boolean).join("\n\n");
+        if (!fullScript.trim()) return showToast("Dự án chưa có lời thoại kịch bản để AI phân tích!");
+        btn.disabled = true;
+        btn.textContent = aiConfig.provider !== "free" ? `⏳ ${aiConfig.provider.toUpperCase()} đang thiết kế nhân vật...` : "⏳ Đang quét & tạo nhân vật phụ...";
+        try {
+          const resp = await fetch("/api/ai-generate-cast", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ script: fullScript, project }),
+          }).then((r) => r.json());
+          if (resp.ok && resp.cast) {
+            project.cast = { ...(project.cast || {}), ...resp.cast };
+            const count = Object.keys(resp.cast).length;
+            renderMascotTab();
+            drawCurrentFrame();
+            showToast(resp.warning || `AI đã tự tạo ${count} nhân vật phụ mới (${resp.mode})!`, 3600);
+          } else {
+            showToast(resp.error || "Không tạo được nhân vật phụ");
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "✨ AI tự tạo nhân vật phụ từ kịch bản";
+        }
+      });
+
+      document.getElementById("btnAddManualNpc").addEventListener("click", () => {
+        const id = `npc_${Date.now().toString().slice(-4)}`;
+        project.cast[id] = {
+          id,
+          name: `Nhân vật ${Object.keys(project.cast).length + 1}`,
+          role: "người sống sót",
+          badgeColor: "#1d4ed8",
+          skinColor: "#f3cdb0",
+          hairStyle: "side_part",
+          hairColor: "#18181b",
+          outfitStyle: "jacket",
+          topColor: "#2563eb",
+          accentColor: "#facc15",
+          bottomColor: "#334155",
+          shoeColor: "#1e293b",
+          accessory: "none",
+          prop: "none",
+          gender: "male",
+        };
+        renderMascotTab();
+      });
+
+      const drawMascotPreview = () => {
+        const mc = document.getElementById("mascotCanvas");
+        if (!mc) return;
+        const mctx = mc.getContext("2d");
+        mctx.clearRect(0, 0, mc.width, mc.height);
+        drawCharacter(mctx, m, { x: 115, y: 232, scale: 0.96, facing: 1, pose: "idle", expression: "determined", prop: m.prop, customPropImg: getCustomPropImage(m.prop, project), flashlightOn: m.prop === "flashlight", t: 0.8 });
+      };
+
+      // Render custom AI props list
+      const propsBox = document.getElementById("customPropsBox");
+      if (customPropEntries.length) {
+        customPropEntries.forEach(([pid, pr]) => {
+          const row = document.createElement("div");
+          row.className = "actor-box";
+          row.style.flexDirection = "row";
+          row.style.alignItems = "center";
+          row.innerHTML = `
+            <div style="width:42px; height:42px; background:#090d16; border:1px solid #263248; border-radius:6px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(pr.svg || "")}" style="width:36px; height:36px;" />
+            </div>
+            <div style="flex:1; font-size:12px; font-weight:700;">${escapeHtml(pr.name)}</div>
+            <button class="sm primary" data-eq="${escapeHtml(pid)}">Cầm</button>
+            <button class="sm danger" data-dp="${escapeHtml(pid)}">Xóa</button>
+          `;
+          row.querySelector("[data-eq]").addEventListener("click", () => {
+            m.prop = pid;
+            const sc = project.scenes[selectedSceneIdx];
+            if (sc?.actors?.[0]?.id === "hero") sc.actors[0].prop = pid;
+            renderMascotTab();
+            drawCurrentFrame();
+            showToast(`Mascot đã cầm: ${pr.name}!`);
+          });
+          row.querySelector("[data-dp]").addEventListener("click", () => {
+            delete project.customProps[pid];
+            renderMascotTab();
+            drawCurrentFrame();
+          });
+          propsBox.appendChild(row);
+        });
+      }
+
+      document.getElementById("btnAiGenProp").addEventListener("click", async () => {
+        const desc = document.getElementById("newPropDesc").value.trim();
+        if (!desc) return showToast("Nhập tên đồ dùng muốn tạo (VD: Ống nghiệm thuốc giải)!");
+        const btn = document.getElementById("btnAiGenProp");
+        btn.disabled = true;
+        btn.textContent = "⏳...";
+        try {
+          const resp = await fetch("/api/ai-generate-prop", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ description: desc, project }),
+          }).then((r) => r.json());
+          if (resp.ok && resp.prop) {
+            project.customProps[resp.prop.id] = resp.prop;
+            m.prop = resp.prop.id;
+            await preloadCustomAssets(project);
+            renderMascotTab();
+            drawCurrentFrame();
+            showToast(resp.warning || `AI đã tạo đồ dùng mới: ${resp.prop.name} (${resp.mode})!`, 3200);
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "✨ AI vẽ đồ";
+        }
+      });
+
+      const pBox = document.getElementById("presetBtns");
+      MASCOT_PRESETS.forEach((pr) => {
+        const b = document.createElement("button");
+        b.className = "sm";
+        b.textContent = pr.label;
+        b.addEventListener("click", () => {
+          Object.assign(project.channel.mascot, pr.data);
+          renderMascotTab();
+          drawCurrentFrame();
+          showToast(`Đã áp dụng mẫu: ${pr.label}`);
+        });
+        pBox.appendChild(b);
+      });
+
+      const bindM = (id, fn) => document.getElementById(id).addEventListener("input", (e) => { fn(e.target.value); drawMascotPreview(); drawCurrentFrame(); });
+      bindM("mChName", (v) => (project.channel.name = v));
+      bindM("mName", (v) => (m.name = v));
+      bindM("mRole", (v) => (m.role = v));
+      bindM("mHair", (v) => (m.hairStyle = v));
+      bindM("mOutfit", (v) => (m.outfitStyle = v));
+      bindM("mAcc", (v) => (m.accessory = v));
+      bindM("mProp", (v) => (m.prop = v));
+      bindM("cTop", (v) => (m.topColor = v));
+      bindM("cAccent", (v) => (m.accentColor = v));
+      bindM("cBottom", (v) => (m.bottomColor = v));
+      bindM("cHair", (v) => (m.hairColor = v));
+      bindM("cSkin", (v) => (m.skinColor = v));
+      bindM("cBadge", (v) => (m.badgeColor = v));
+
+      drawMascotPreview();
+    }
+
+    function renderTtsTab() {
+      project.tts = project.tts || { engine: "vieneu", lang: "vi", voice: "Thiện Minh", refAudio: "" };
+      project.settings = project.settings || { fps: 30, bgmLevel: 0.22, burnCaptions: false };
+
+      const vieneuList = Array.isArray(voiceCatalog?.vieneuVoices) ? voiceCatalog.vieneuVoices : [];
+      const allEdge = Array.isArray(voiceCatalog?.edgeVoices) && voiceCatalog.edgeVoices.length
+        ? voiceCatalog.edgeVoices
+        : [
+            { id: "vi-VN-NamMinhNeural", lang: "vi", label: "🇻🇳 Nam Minh (Tiếng Việt · Nam Bắc)" },
+            { id: "vi-VN-HoaiMyNeural", lang: "vi", label: "🇻🇳 Hoài My (Tiếng Việt · Nữ Bắc)" },
+            { id: "en-US-AndrewMultilingualNeural", lang: "en-US", label: "🇺🇸 Andrew HD (US English · Nam kể chuyện)" },
+            { id: "en-US-BrianMultilingualNeural", lang: "en-US", label: "🇺🇸 Brian HD (US English · Nam trầm)" },
+            { id: "en-US-ChristopherNeural", lang: "en-US", label: "🇺🇸 Christopher (US English · Nam kịch tính)" },
+            { id: "en-US-AvaMultilingualNeural", lang: "en-US", label: "🇺🇸 Ava HD (US English · Nữ tự nhiên)" },
+            { id: "ja-JP-KeitaNeural", lang: "ja-JP", label: "🇯🇵 Keita (Tiếng Nhật · Nam tự nhiên)" },
+            { id: "ja-JP-NanamiNeural", lang: "ja-JP", label: "🇯🇵 Nanami (Tiếng Nhật · Nữ kể chuyện)" },
+          ];
+
+      // Infer current language cleanly from saved lang or voice prefix
+      if (!project.tts.lang) {
+        const vId = String(project.tts.voice || "");
+        if (vId.startsWith("ja-JP-") || vId.endsWith("::ja")) project.tts.lang = "ja-JP";
+        else if (vId.startsWith("en-US-")) project.tts.lang = "en-US";
+        else project.tts.lang = "vi";
+      }
+      const lang = project.tts.lang;
+      const edgeByLang = allEdge.filter((v) => (v.lang || (v.id.startsWith("ja-JP-") ? "ja-JP" : v.id.startsWith("en-US-") ? "en-US" : "vi")) === lang);
+
+      // Non-Vietnamese languages always use Edge Neural HD voices
+      if (lang !== "vi") {
+        project.tts.engine = "edge";
+      } else if (!voiceCatalog?.vieneuAvailable && project.tts.engine === "vieneu" && !vieneuList.length) {
+        project.tts.engine = "edge";
+      }
+
+      const isVieneu = lang === "vi" && project.tts.engine !== "edge";
+      const list = isVieneu ? vieneuList : edgeByLang;
+      if (list.length && !list.some((v) => v.id === project.tts.voice)) {
+        project.tts.voice = list[0].id;
+      }
+
+      inspectorEl.innerHTML = `
+        ${
+          lang === "vi" && !voiceCatalog?.vieneuAvailable
+            ? `<div class="section" style="border-color:#f59e0b; background:rgba(245,158,11,0.12);">
+                <div class="section-title" style="color:#fbbf24;">⚠️ VieNeu-TTS chưa sẵn sàng trên máy này</div>
+                <div style="font-size:12px; color:#fde68a; line-height:1.45;">
+                  Hãy chạy <b>SETUP-WINDOWS.bat</b> (hoặc <code>./setup.sh</code>) để cài môi trường Python <code>.venv</code> + gói <code>vieneu</code>. Hiện đang dùng giọng <b>Edge Neural</b> miễn phí (Tiếng Việt / Anh Mỹ / Nhật).
+                </div>
+                ${voiceCatalog?.error ? `<pre style="margin:0; font-size:11px; color:#fca5a5; white-space:pre-wrap; max-height:95px; overflow:auto; background:#0b0f17; padding:6px; border-radius:6px;">${escapeHtml(voiceCatalog.error)}</pre>` : ""}
+                <button id="btnReloadVoices" class="sm amber">🔄 Thử tải lại giọng VieNeu</button>
+              </div>`
+            : ""
+        }
+        <div class="section">
+          <div class="section-title">Ngôn ngữ & Giọng đọc tự nhiên (Miễn phí)</div>
+          <div class="field">
+            <label>Ngôn ngữ giọng đọc</label>
+            <select id="tLang">
+              <option value="vi" ${lang === "vi" ? "selected" : ""}>🇻🇳 Tiếng Việt (VieNeu 48kHz + Edge Neural)</option>
+              <option value="en-US" ${lang === "en-US" ? "selected" : ""}>🇺🇸 Tiếng Anh Mỹ (US English Neural HD)</option>
+              <option value="ja-JP" ${lang === "ja-JP" ? "selected" : ""}>🇯🇵 Tiếng Nhật (Japanese Neural tự nhiên)</option>
+            </select>
+          </div>
+          ${
+            lang === "vi"
+              ? `<div class="field">
+                  <label>Engine Tiếng Việt</label>
+                  <select id="tEngine">
+                    <option value="vieneu" ${isVieneu ? "selected" : ""}>VieNeu-TTS (48kHz Local · 25 giọng + Clone giọng)</option>
+                    <option value="edge" ${!isVieneu ? "selected" : ""}>Edge-TTS (Dự phòng siêu nhanh)</option>
+                  </select>
+                </div>`
+              : `<div style="font-size:11.5px; color:#5eead4;">Đang dùng giọng Microsoft Neural HD miễn phí (tự nhiên, không cần API Key).</div>`
+          }
+          <div class="field">
+            <label>Chọn giọng đọc (${list.length} giọng)</label>
+            <select id="tVoice">
+              ${
+                list.length
+                  ? list.map((v) => `<option value="${escapeHtml(v.id)}" ${v.id === project.tts.voice ? "selected" : ""}>${escapeHtml(v.label)}</option>`).join("")
+                  : `<option value="">(Chưa tải được danh sách giọng)</option>`
+              }
+            </select>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted);">
+            ${
+              lang === "vi"
+                ? "Gợi ý tiếng Việt: <b>Thiện Minh (kể chuyện)</b> hoặc <b>Nam Minh</b>."
+                : lang === "en-US"
+                ? "Gợi ý US English: <b>Andrew HD</b> / <b>Brian HD</b> (kể chuyện YouTube cực tự nhiên) hoặc <b>Christopher</b>."
+                : "Gợi ý tiếng Nhật: <b>Keita</b> (Nam tự nhiên), <b>Nanami</b> (Nữ kể chuyện) hoặc <b>Andrew Multilingual</b>."
+            }
+          </div>
+        </div>
+
+        ${
+          lang === "vi"
+            ? `<div class="section">
+                <div class="section-title">Clone giọng riêng (VieNeu Zero-Shot)</div>
+                <p style="margin:0; font-size:12px; color:var(--muted);">
+                  Tải lên file giọng đọc mẫu sạch (3–8 giây, .wav/.mp3). Khi có file mẫu, VieNeu sẽ tự clone đúng giọng đó để đọc toàn bộ video.
+                </p>
+                <input id="tRefFile" type="file" accept=".wav,.mp3,.ogg,.m4a" />
+                <div style="font-size:11.5px; color:#5eead4; word-break:break-all;">
+                  ${project.tts.refAudio ? `Đang dùng giọng clone: ${escapeHtml(project.tts.refAudio)}` : "Chưa chọn file clone (đang dùng giọng preset)"}
+                </div>
+                ${project.tts.refAudio ? `<button id="btnClearRef" class="sm danger">Xóa giọng clone, dùng lại preset</button>` : ""}
+              </div>`
+            : ""
+        }
+
+        <div class="section">
+          <div class="section-title">Cài đặt âm thanh & xuất file</div>
+          <div class="field">
+            <label>Âm lượng nhạc nền căng thẳng (BGM): <span id="bgmVal">${Math.round((project.settings.bgmLevel ?? 0.22) * 100)}%</span></label>
+            <input id="tBgm" type="range" min="0" max="0.5" step="0.02" value="${project.settings.bgmLevel ?? 0.22}" />
+          </div>
+          <div class="field">
+            <label>Phong cách nhạc nền (BGM Mood)</label>
+            <select id="tMood">
+              <option value="tense" ${(project.settings.bgmMood || "tense") === "tense" ? "selected" : ""}>🔥 Sinh tồn kịch tính (Drone căng thẳng)</option>
+              <option value="romance" ${project.settings.bgmMood === "romance" ? "selected" : ""}>🎹 Ngôn tình sâu lắng (Piano buồn & lãng mạn)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tốc độ khung hình (FPS)</label>
+            <select id="tFps">
+              <option value="24" ${project.settings.fps === 24 ? "selected" : ""}>24 FPS (Nhẹ, kiểu hoạt hình)</option>
+              <option value="30" ${project.settings.fps !== 24 ? "selected" : ""}>30 FPS (Mượt, chuẩn YouTube)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tăng tốc phần cứng xuất MP4 (${escapeHtml(gpuStatus.encoderLabel)})</label>
+            <select id="tEncoder">
+              <option value="auto" ${project.settings.encoder !== "cpu" ? "selected" : ""}>🚀 Tự động dùng GPU nếu có (${escapeHtml(gpuStatus.encoderLabel)})</option>
+              <option value="cpu" ${project.settings.encoder === "cpu" ? "selected" : ""}>⚙️ Ép dùng CPU (libx264)</option>
+            </select>
+          </div>
+          <label class="check-row">
+            <input id="tBurnCap" type="checkbox" ${project.settings.burnCaptions ? "checked" : ""}/>
+            Ghi cứng phụ đề vào video MP4
+          </label>
+        </div>
+      `;
+
+      const reloadBtn = document.getElementById("btnReloadVoices");
+      if (reloadBtn) {
+        reloadBtn.addEventListener("click", async () => {
+          reloadBtn.disabled = true;
+          reloadBtn.textContent = "⏳ Đang kiểm tra VieNeu...";
+          try {
+            const v = await fetch("/api/voices?refresh=1").then((r) => r.json());
+            voiceCatalog = v;
+            const pill = document.getElementById("voiceStatusPill");
+            if (v.vieneuAvailable) {
+              pill.textContent = `VieNeu-TTS (${v.vieneuVoices.length}) + EN/JA`;
+              project.tts.engine = "vieneu";
+              if (v.vieneuVoices.length) project.tts.voice = "Thiện Minh";
+              showToast(`Đã tải xong ${v.vieneuVoices.length} giọng VieNeu-TTS!`);
+            } else {
+              pill.textContent = "Edge Neural (VI · EN · JA)";
+              showToast("Vẫn chưa tải được VieNeu — xem thông báo lỗi bên dưới");
+            }
+          } finally {
+            renderTtsTab();
+          }
+        });
+      }
+
+      document.getElementById("tLang").addEventListener("change", (e) => {
+        project.tts.lang = e.target.value;
+        if (project.tts.lang === "vi") {
+          project.tts.engine = voiceCatalog?.vieneuAvailable ? "vieneu" : "edge";
+          project.tts.voice = voiceCatalog?.vieneuAvailable ? "Thiện Minh" : "vi-VN-NamMinhNeural";
+        } else {
+          project.tts.engine = "edge";
+          const firstLangVoice = allEdge.find((v) => v.lang === project.tts.lang);
+          project.tts.voice = firstLangVoice ? firstLangVoice.id : "";
+        }
+        renderTtsTab();
+      });
+
+      const engEl = document.getElementById("tEngine");
+      if (engEl) {
+        engEl.addEventListener("change", (e) => {
+          project.tts.engine = e.target.value;
+          const newList = project.tts.engine === "vieneu" ? vieneuList : edgeByLang;
+          if (newList.length) project.tts.voice = newList[0].id;
+          renderTtsTab();
+        });
+      }
+      document.getElementById("tVoice").addEventListener("change", (e) => (project.tts.voice = e.target.value));
+      document.getElementById("tBgm").addEventListener("input", (e) => {
+        project.settings.bgmLevel = Number(e.target.value);
+        document.getElementById("bgmVal").textContent = `${Math.round(project.settings.bgmLevel * 100)}%`;
+      });
+      document.getElementById("tFps").addEventListener("change", (e) => (project.settings.fps = Number(e.target.value)));
+      document.getElementById("tMood").addEventListener("change", (e) => (project.settings.bgmMood = e.target.value));
+      document.getElementById("tEncoder").addEventListener("change", (e) => (project.settings.encoder = e.target.value));
+      document.getElementById("tBurnCap").addEventListener("change", (e) => {
+        project.settings.burnCaptions = e.target.checked;
+        document.getElementById("chkPreviewCaptions").checked = e.target.checked;
+        drawCurrentFrame();
+      });
+
+      const clearBtn = document.getElementById("btnClearRef");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          project.tts.refAudio = "";
+          renderTtsTab();
+        });
+      }
+
+      const refInput = document.getElementById("tRefFile");
+      if (refInput) {
+        refInput.addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const base64 = String(reader.result).split(",")[1];
+            const resp = await fetch("/api/upload-ref-voice", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ filename: file.name, base64 }),
+            }).then((r) => r.json());
+            if (resp.ok) {
+              project.tts.refAudio = resp.refAudio;
+              showToast("Đã tải lên giọng mẫu để VieNeu clone!");
+              renderTtsTab();
+            } else {
+              showToast(resp.error || "Lỗi tải file");
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+    }
+
+    function renderAiTab() {
+      const p = aiConfig.provider || "free";
+      const defaults = aiConfig.defaults || {
+        free: { model: "local-free-director", baseUrl: "" },
+        gemini: { model: "gemini-2.5-flash", baseUrl: "https://generativelanguage.googleapis.com/v1beta" },
+        openai: { model: "gpt-4o-mini", baseUrl: "https://api.openai.com/v1" },
+        claude: { model: "claude-sonnet-4-20250514", baseUrl: "https://api.anthropic.com/v1" },
+      };
+      const curDef = defaults[p] || { model: "", baseUrl: "" };
+
+      inspectorEl.innerHTML = `
+        <div class="section">
+          <div class="section-title">🤖 Cấu hình AI Đạo diễn (BYOK)</div>
+          <p style="margin:0; font-size:12px; color:var(--muted); line-height:1.45;">
+            Khi bạn nhập API Key của <b>Gemini</b>, <b>ChatGPT (OpenAI)</b> hoặc <b>Claude</b>, AI sẽ đọc hiểu toàn bộ kịch bản (Việt / Anh / Nhật) và tự chọn chính xác từng cảnh trong <b>41 bối cảnh 2D</b>, góc máy, nhân vật phụ, zombie, bảng chia tài nguyên và thẻ A/B.<br/>
+            Nếu không điền API Key, app mặc định dùng <b>Chế độ Miễn phí (0đ)</b>.
+          </p>
+          <div class="field">
+            <label>Nền tảng AI</label>
+            <select id="aiProvider">
+              <option value="free" ${p === "free" ? "selected" : ""}>⚙️ Dò từ khóa cơ bản (Offline · không phải AI thật)</option>
+              <option value="gemini" ${p === "gemini" ? "selected" : ""}>✨ Google Gemini API (Khuyên dùng · Có gói MIỄN PHÍ!)</option>
+              <option value="groq" ${p === "groq" ? "selected" : ""}>⚡ GroqCloud (Llama 3.3 70B · console.groq.com · MIỄN PHÍ!)</option>
+              <option value="grok" ${p === "grok" ? "selected" : ""}>✖️ xAI Grok (grok-3-mini · console.x.ai)</option>
+              <option value="openai" ${p === "openai" ? "selected" : ""}>🟢 OpenAI / ChatGPT (hoặc OpenRouter / DeepSeek / Ollama)</option>
+              <option value="claude" ${p === "claude" ? "selected" : ""}>🟠 Anthropic Claude API</option>
+            </select>
+          </div>
+          ${
+            p === "free"
+              ? `<div style="font-size:12px; color:#fde68a; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); padding:9px; border-radius:8px; line-height:1.45;">
+                  <b>Lưu ý quan trọng:</b> Chế độ Offline này chỉ dò từ khóa cơ bản (không hiểu sâu cốt truyện).<br/>
+                  Để <b>AI THẬT</b> tự đạo diễn toàn bộ cảnh, vẽ nền mới, tạo nhân vật & Thumbnail thông minh mà <b>vẫn miễn phí 0đ</b>, hãy chọn <b>Google Gemini API</b> và lấy key miễn phí (không cần thẻ) tại:<br/>
+                  <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#5eead4; font-weight:700;">https://aistudio.google.com/apikey</a>
+                </div>`
+              : `
+                <div class="field">
+                  <label>API Key ${aiConfig.hasApiKey ? `<span style="color:#5eead4;">(Đã lưu: ${escapeHtml(aiConfig.maskedKey)})</span>` : "(Chưa lưu)"}</label>
+                  <input id="aiKey" type="password" placeholder="${aiConfig.hasApiKey ? "Để trống để giữ nguyên key đã lưu, hoặc dán key mới" : "Dán API Key của bạn vào đây..."}" />
+                </div>
+                ${
+                  p === "gemini"
+                    ? `<div style="font-size:11.5px; color:#5eead4;">Lấy Gemini API Key miễn phí tại: <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#fef08a;">aistudio.google.com/apikey</a></div>`
+                    : p === "groq"
+                    ? `<div style="font-size:11.5px; color:#5eead4;">Lấy GroqCloud API Key (<code>gsk_...</code>) miễn phí tại: <a href="https://console.groq.com/keys" target="_blank" style="color:#fef08a;">console.groq.com/keys</a></div>`
+                    : p === "grok"
+                    ? `<div style="font-size:11.5px; color:#5eead4;">Lấy xAI Grok API Key (<code>xai-...</code>) tại: <a href="https://console.x.ai" target="_blank" style="color:#fef08a;">console.x.ai</a></div>`
+                    : ""
+                }
+                <div class="field">
+                  <label>Tên Model (để trống = dùng mặc định)</label>
+                  <input id="aiModel" type="text" placeholder="${escapeHtml(curDef.model)}" value="${escapeHtml(aiConfig.model || "")}" />
+                </div>
+                <div class="field">
+                  <label>Base URL tùy chỉnh (tùy chọn cho OpenRouter / DeepSeek / Proxy)</label>
+                  <input id="aiBaseUrl" type="text" placeholder="${escapeHtml(curDef.baseUrl)}" value="${escapeHtml(aiConfig.baseUrl || "")}" />
+                </div>
+              `
+          }
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+            <button id="btnSaveAi" class="primary">💾 Lưu cấu hình AI</button>
+            <button id="btnTestAi">🔌 Test kết nối</button>
+          </div>
+          <div id="aiTestResult" style="font-size:12px; color:#fbbf24;"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Áp dụng cho dự án đang mở</div>
+          <p style="margin:0; font-size:12px; color:var(--muted);">
+            Giữ nguyên toàn bộ lời thoại các cảnh hiện tại, để AI phân tích lại và chọn bối cảnh / nhân vật / zombie đa dạng hơn trong 41 bối cảnh 2D.
+          </p>
+          <button id="btnRedirectCurrent" class="amber">✨ Đạo diễn lại dự án hiện tại</button>
+        </div>
+      `;
+
+      document.getElementById("aiProvider").addEventListener("change", (e) => {
+        aiConfig.provider = e.target.value;
+        aiConfig.model = "";
+        aiConfig.baseUrl = "";
+        renderAiTab();
+      });
+
+      const collectPayload = () => {
+        const provider = document.getElementById("aiProvider").value;
+        if (provider === "free") return { provider: "free", apiKey: "__KEEP__", model: "", baseUrl: "" };
+        const rawKey = (document.getElementById("aiKey")?.value || "").trim();
+        return {
+          provider,
+          apiKey: rawKey || (aiConfig.hasApiKey ? "__KEEP__" : ""),
+          model: (document.getElementById("aiModel")?.value || "").trim(),
+          baseUrl: (document.getElementById("aiBaseUrl")?.value || "").trim(),
+        };
+      };
+
+      document.getElementById("btnSaveAi").addEventListener("click", async () => {
+        const payload = collectPayload();
+        const saved = await fetch("/api/ai-config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }).then((r) => r.json());
+        if (saved.ok) {
+          aiConfig = { ...aiConfig, ...saved };
+          showToast(`Đã lưu cấu hình AI (${saved.provider.toUpperCase()})!`);
+          renderAiTab();
+        }
+      });
+
+      document.getElementById("btnTestAi").addEventListener("click", async () => {
+        const out = document.getElementById("aiTestResult");
+        out.textContent = "⏳ Đang kiểm tra kết nối API...";
+        const res = await fetch("/api/ai-test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(collectPayload()),
+        }).then((r) => r.json());
+        out.style.color = res.ok ? "#4ade80" : "#fca5a5";
+        out.textContent = (res.ok ? "✅ " : "❌ ") + (res.message || "");
+        if (res.ok && res.resolvedModel) {
+          const mInput = document.getElementById("aiModel");
+          if (mInput && !mInput.value.trim()) mInput.value = res.resolvedModel;
+        }
+      });
+
+      document.getElementById("btnRedirectCurrent").addEventListener("click", async () => {
+        if (!project || !project.scenes?.length) return;
+        const btn = document.getElementById("btnRedirectCurrent");
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang phân cảnh lại...";
+        try {
+          const fullScript = project.scenes.map((s) => s.narration || "").filter(Boolean).join("\n\n");
+          const resp = await fetch("/api/auto-storyboard", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ script: fullScript, project, autoAssets: true }),
+          }).then((r) => r.json());
+          if (resp.ok && resp.scenes?.length) {
+            if (resp.cast && Object.keys(resp.cast).length) {
+              project.cast = { ...(project.cast || {}), ...resp.cast };
+            }
+            if (resp.customBackgrounds && Object.keys(resp.customBackgrounds).length) {
+              project.customBackgrounds = { ...(project.customBackgrounds || {}), ...resp.customBackgrounds };
+            }
+            if (resp.customProps && Object.keys(resp.customProps).length) {
+              project.customProps = { ...(project.customProps || {}), ...resp.customProps };
+            }
+            if (resp.thumbnail) {
+              project.thumbnail = { ...(project.thumbnail || {}), ...resp.thumbnail };
+            }
+            if (resp.thumbnailConcepts?.length) {
+              lastThumbConcepts = resp.thumbnailConcepts;
+            }
+            project.scenes = resp.scenes;
+            await preloadCustomAssets(project);
+            jumpToScene(0);
+            const castCount = resp.cast ? Object.keys(resp.cast).length : 0;
+            const bgCount = resp.customBackgrounds ? Object.keys(resp.customBackgrounds).length : 0;
+            const propCount = resp.customProps ? Object.keys(resp.customProps).length : 0;
+            showToast(resp.warning || `Đã đạo diễn ${resp.scenes.length} cảnh · ${castCount} nhân vật · ${bgCount} nền mới · ${propCount} đồ mới (${resp.mode})!`, 4200);
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "✨ Đạo diễn lại dự án hiện tại";
+        }
+      });
+    }
+
+    function renderThumbTab() {
+      project.thumbnail = project.thumbnail || {};
+      const th = project.thumbnail;
+      const allBgs = getAllBackgroundOptions();
+      const allProps = getAllPropOptions();
+      inspectorEl.innerHTML = `
+        <div class="section" style="border-color:#f59e0b; background:rgba(245,158,11,0.09);">
+          <div class="section-title">✨ AI Đạo diễn Thumbnail CTR cao</div>
+          <p style="margin:0; font-size:12px; color:var(--muted); line-height:1.4;">
+            AI đọc nội dung kịch bản và tạo <b>3 phương án Thumbnail giật tít</b> (chữ hook, bối cảnh kịch tính, biểu cảm & tông ánh sáng) — bấm 1 click để áp dụng.
+          </p>
+          <button id="btnAiThumbs" class="amber">✨ AI tạo 3 phương án Thumbnail hút view</button>
+          <div id="aiThumbConceptsBox" style="display:flex; flex-direction:column; gap:7px; margin-top:4px;"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Thiết kế Thumbnail 1280×720</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Bối cảnh nền</label>
+              <select id="thBg">${allBgs.map((b) => `<option value="${escapeHtml(b.id)}" ${b.id === th.background ? "selected" : ""}>${escapeHtml(b.name)}</option>`).join("")}</select>
+            </div>
+            <div class="field">
+              <label>Tông ánh sáng</label>
+              <select id="thTheme">
+                <option value="danger" ${(th.accentTheme || "danger") === "danger" ? "selected" : ""}>🔥 Đỏ Cảnh Báo</option>
+                <option value="toxic" ${th.accentTheme === "toxic" ? "selected" : ""}>☣️ Xanh Độc Tố</option>
+                <option value="ice" ${th.accentTheme === "ice" ? "selected" : ""}>❄️ Xanh Băng Giá</option>
+                <option value="amber" ${th.accentTheme === "amber" ? "selected" : ""}>⚡ Vàng Kịch Tính</option>
+                <option value="romance" ${th.accentTheme === "romance" ? "selected" : ""}>💕 Ngôn Tình Hồng Vàng (Không Zombie)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Nhãn trên cùng</label><input id="thTag" type="text" value="${escapeHtml(th.topTag || "ZOMBIE BÙNG PHÁT")}" /></div>
+          <div class="field"><label>Dòng Hook 1 (Chữ lớn nổi bật)</label><input id="thL1" type="text" value="${escapeHtml(th.line1 || "30 NGÀY KẸT")}" /></div>
+          <div class="field"><label>Dòng Hook 2 (Chữ trắng lớn)</label><input id="thL2" type="text" value="${escapeHtml(th.line2 || "BỆNH VIỆN TẦNG 5")}" /></div>
+          <div class="field"><label>Hộp thông số phụ</label><input id="thSub" type="text" value="${escapeHtml(th.subBadge || "")}" /></div>
+          <div class="field"><label>Nhãn góc dưới (VD: PHẦN 1)</label><input id="thPart" type="text" value="${escapeHtml(th.partBadge || "PHẦN 1")}" /></div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Biểu cảm Mascot</label>
+              <select id="thExp">${EXPRESSIONS.map((e) => `<option value="${e}" ${e === th.heroExpression ? "selected" : ""}>${e}</option>`).join("")}</select>
+            </div>
+            <div class="field">
+              <label>Vật cầm tay</label>
+              <select id="thProp">${allProps.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === th.heroProp ? "selected" : ""}>${escapeHtml(p.label)}</option>`).join("")}</select>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const renderConceptCards = () => {
+        const box = document.getElementById("aiThumbConceptsBox");
+        if (!box) return;
+        box.innerHTML = "";
+        lastThumbConcepts.forEach((c) => {
+          const card = document.createElement("div");
+          card.className = "actor-box";
+          card.style.cursor = "pointer";
+          card.innerHTML = `
+            <div style="font-size:12px; font-weight:800; color:#fbbf24;">${escapeHtml(c.styleName)}</div>
+            <div style="font-size:12.5px; font-weight:900; color:#fff;">${escapeHtml(c.line1)} · ${escapeHtml(c.line2)}</div>
+            <div style="font-size:11px; color:var(--muted);">${escapeHtml(c.topTag)} · ${escapeHtml(c.subBadge || "")}</div>
+          `;
+          card.addEventListener("click", () => {
+            Object.assign(project.thumbnail, c);
+            previewMode = "thumbnail";
+            document.getElementById("modeThumbBtn").classList.add("active");
+            document.getElementById("modeVideoBtn").classList.remove("active");
+            renderThumbTab();
+            drawCurrentFrame();
+            showToast(`Đã áp dụng: ${c.styleName}`);
+          });
+          box.appendChild(card);
+        });
+      };
+      renderConceptCards();
+
+      document.getElementById("btnAiThumbs").addEventListener("click", async () => {
+        const btn = document.getElementById("btnAiThumbs");
+        btn.disabled = true;
+        btn.textContent = "⏳ AI đang lên ý tưởng Thumbnail...";
+        try {
+          const resp = await fetch("/api/ai-thumbnails", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ project }),
+          }).then((r) => r.json());
+          if (resp.ok && resp.concepts?.length) {
+            lastThumbConcepts = resp.concepts;
+            Object.assign(project.thumbnail, resp.concepts[0]);
+            previewMode = "thumbnail";
+            document.getElementById("modeThumbBtn").classList.add("active");
+            document.getElementById("modeVideoBtn").classList.remove("active");
+            renderThumbTab();
+            drawCurrentFrame();
+            showToast(resp.warning || `Đã tạo ${resp.concepts.length} phương án Thumbnail (${resp.mode})!`, 3200);
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "✨ AI tạo 3 phương án Thumbnail hút view";
+        }
+      });
+
+      const bindT = (id, key) => document.getElementById(id).addEventListener("input", (e) => {
+        th[key] = e.target.value;
+        previewMode = "thumbnail";
+        document.getElementById("modeThumbBtn").classList.add("active");
+        document.getElementById("modeVideoBtn").classList.remove("active");
+        drawCurrentFrame();
+      });
+      bindT("thBg", "background");
+      bindT("thTheme", "accentTheme");
+      bindT("thTag", "topTag");
+      bindT("thL1", "line1");
+      bindT("thL2", "line2");
+      bindT("thSub", "subBadge");
+      bindT("thPart", "partBadge");
+      bindT("thExp", "heroExpression");
+      bindT("thProp", "heroProp");
+    }
+
+    // Event bindings
+    document.querySelectorAll(".itab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".itab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        if (activeTab === "thumb") {
+          previewMode = "thumbnail";
+          document.getElementById("modeThumbBtn").classList.add("active");
+          document.getElementById("modeVideoBtn").classList.remove("active");
+          drawCurrentFrame();
+        }
+        renderInspector();
+      });
+    });
+
+    document.getElementById("modeVideoBtn").addEventListener("click", () => {
+      previewMode = "video";
+      document.getElementById("modeVideoBtn").classList.add("active");
+      document.getElementById("modeThumbBtn").classList.remove("active");
+      drawCurrentFrame();
+    });
+    document.getElementById("modeThumbBtn").addEventListener("click", () => {
+      previewMode = "thumbnail";
+      isPlaying = false;
+      document.getElementById("btnPlay").textContent = "▶ Phát";
+      document.getElementById("modeThumbBtn").classList.add("active");
+      document.getElementById("modeVideoBtn").classList.remove("active");
+      drawCurrentFrame();
+    });
+
+    document.getElementById("btnPlay").addEventListener("click", () => {
+      if (previewMode !== "video") {
+        previewMode = "video";
+        document.getElementById("modeVideoBtn").classList.add("active");
+        document.getElementById("modeThumbBtn").classList.remove("active");
+      }
+      isPlaying = !isPlaying;
+      document.getElementById("btnPlay").textContent = isPlaying ? "⏸ Tạm dừng" : "▶ Phát";
+    });
+    document.getElementById("btnPrevScene").addEventListener("click", () => jumpToScene(selectedSceneIdx - 1));
+    document.getElementById("btnNextScene").addEventListener("click", () => jumpToScene(selectedSceneIdx + 1));
+    scrubber.addEventListener("input", () => {
+      currentTime = Number(scrubber.value);
+      drawCurrentFrame();
+    });
+    document.getElementById("chkPreviewCaptions").addEventListener("change", drawCurrentFrame);
+
+    document.getElementById("btnAddScene").addEventListener("click", () => {
+      project.scenes.push({
+        id: `scene-${Date.now()}`,
+        label: `Cảnh ${project.scenes.length + 1}`,
+        background: "hospital_corridor",
+        duration: 6,
+        sfx: "whoosh",
+        narration: "Nhập lời kể chuyện cho cảnh mới tại đây.",
+        actors: [{ id: "hero", x: 680, toX: 780, y: 825, scale: 1.16, facing: 1, pose: "walk", expression: "worried", prop: "flashlight", flashlightOn: true }],
+        zombies: [],
+      });
+      jumpToScene(project.scenes.length - 1);
+    });
+
+    document.getElementById("btnDownloadThumb").addEventListener("click", () => {
+      const prevMode = previewMode;
+      previewMode = "thumbnail";
+      drawCurrentFrame();
+      const link = document.createElement("a");
+      link.download = `${project.id || "survival"}-thumbnail.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      previewMode = prevMode;
+      drawCurrentFrame();
+    });
+
+    document.getElementById("btnTestVoice").addEventListener("click", async () => {
+      const sc = project?.scenes?.[selectedSceneIdx];
+      if (!sc || !sc.narration?.trim()) return showToast("Cảnh này chưa có lời thoại!");
+      const btn = document.getElementById("btnTestVoice");
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang tổng hợp VieNeu...";
+      try {
+        const resp = await fetch("/api/tts-preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: sc.narration,
+            engine: project.tts?.engine || "vieneu",
+            voice: project.tts?.voice || "",
+            refAudio: project.tts?.refAudio || "",
+          }),
+        }).then((r) => r.json());
+        if (resp.ok) {
+          const audio = document.getElementById("previewAudio");
+          audio.src = `${resp.audioUrl}?t=${Date.now()}`;
+          audio.play();
+          showToast("Đã tạo xong giọng đọc mẫu!");
+        } else {
+          showToast(resp.error || "Lỗi tạo giọng đọc");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔊 Nghe thử VieNeu cảnh này";
+      }
+    });
+
+    document.getElementById("btnSave").addEventListener("click", async () => {
+      if (!project) return;
+      const resp = await fetch(`/api/projects/${encodeURIComponent(project.id || "survival-project")}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(project),
+      }).then((r) => r.json());
+      if (resp.ok) showToast(`Đã lưu dự án: ${resp.id}.json`);
+    });
+
+    document.getElementById("btnScriptModal").addEventListener("click", () => {
+      document.getElementById("scriptModal").classList.add("open");
+    });
+
+    document.getElementById("btnGenerateScenes").addEventListener("click", async () => {
+      const raw = document.getElementById("quickScript").value.trim();
+      const title = document.getElementById("quickTitle").value.trim();
+      if (!raw) return showToast("Hãy dán nội dung kịch bản trước!");
+      const btn = document.getElementById("btnGenerateScenes");
+      btn.disabled = true;
+      btn.textContent = aiConfig.provider !== "free" ? `⏳ ${aiConfig.provider.toUpperCase()} đang đạo diễn...` : "⏳ Đang chia cảnh...";
+      const autoAssets = document.getElementById("chkAutoAssets")?.checked !== false;
+      try {
+        const resp = await fetch("/api/auto-storyboard", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ script: raw, project, autoAssets }),
+        }).then((r) => r.json());
+        if (resp.ok && resp.scenes?.length) {
+          project.title = title || project.title;
+          project.id = (title || "tap-moi").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tap-moi";
+          if (resp.cast && Object.keys(resp.cast).length) {
+            project.cast = { ...(project.cast || {}), ...resp.cast };
+          }
+          if (resp.customBackgrounds && Object.keys(resp.customBackgrounds).length) {
+            project.customBackgrounds = { ...(project.customBackgrounds || {}), ...resp.customBackgrounds };
+          }
+          if (resp.customProps && Object.keys(resp.customProps).length) {
+            project.customProps = { ...(project.customProps || {}), ...resp.customProps };
+          }
+          if (resp.thumbnail) {
+            project.thumbnail = { ...(project.thumbnail || {}), ...resp.thumbnail };
+          }
+          if (resp.thumbnailConcepts?.length) {
+            lastThumbConcepts = resp.thumbnailConcepts;
+          }
+          project.scenes = resp.scenes;
+          await preloadCustomAssets(project);
+          closeModal("scriptModal");
+          jumpToScene(0);
+          const castCount = resp.cast ? Object.keys(resp.cast).length : 0;
+          const bgCount = resp.customBackgrounds ? Object.keys(resp.customBackgrounds).length : 0;
+          const propCount = resp.customProps ? Object.keys(resp.customProps).length : 0;
+          showToast(resp.warning || `Đã tạo ${resp.scenes.length} cảnh · ${castCount} nhân vật · ${bgCount} nền mới · ${propCount} đồ mới (${resp.mode})!`, 4200);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Tạo Storyboard tự động";
+      }
+    });
+
+    document.getElementById("btnRender").addEventListener("click", async () => {
+      if (!project) return;
+      document.getElementById("renderModal").classList.add("open");
+      document.getElementById("renderOutputBox").style.display = "none";
+      document.getElementById("renderProgressFill").style.width = "4%";
+      document.getElementById("renderMessage").textContent = "Đang gửi yêu cầu render...";
+
+      // Auto-save before render
+      await fetch(`/api/projects/${encodeURIComponent(project.id || "survival-project")}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(project),
+      });
+
+      const start = await fetch("/api/render", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project }),
+      }).then((r) => r.json());
+
+      if (!start.ok) {
+        document.getElementById("renderMessage").textContent = start.error || "Lỗi khởi tạo render";
+        return;
+      }
+
+      const poll = setInterval(async () => {
+        const job = await fetch(`/api/render/${start.jobId}`).then((r) => r.json());
+        document.getElementById("renderProgressFill").style.width = `${job.pct || 5}%`;
+        document.getElementById("renderMessage").textContent = `[${job.pct || 0}%] ${job.message || ""}`;
+        if (job.done) {
+          clearInterval(poll);
+          if (job.error) {
+            document.getElementById("renderMessage").textContent = `❌ ${job.error}`;
+          } else if (job.result) {
+            const box = document.getElementById("renderOutputBox");
+            box.style.display = "flex";
+            document.getElementById("renderedVideo").src = job.result.mp4Url;
+            document.getElementById("renderedThumbImg").src = job.result.thumbUrl;
+            document.getElementById("dlMp4").href = job.result.mp4Url;
+            document.getElementById("dlThumb").href = job.result.thumbUrl;
+            document.getElementById("dlSrt").href = job.result.srtUrl;
+            showToast("Xuất video 1080p MP4 thành công!");
+          }
+        }
+      }, 900);
+    });
+
+    // Bootstrap Studio
+    async function init() {
+      const [projList, voices, aiCfg, health] = await Promise.all([
+        fetch("/api/projects").then((r) => r.json()),
+        fetch("/api/voices").then((r) => r.json()),
+        fetch("/api/ai-config").then((r) => r.json()).catch(() => ({ provider: "free" })),
+        fetch("/api/health").then((r) => r.json()).catch(() => ({ gpu: false, encoder: "libx264", encoderLabel: "CPU (libx264)" })),
+      ]);
+      voiceCatalog = voices;
+      aiConfig = aiCfg || { provider: "free" };
+      gpuStatus = health || gpuStatus;
+      const pill = document.getElementById("voiceStatusPill");
+      if (voices.vieneuAvailable) {
+        pill.textContent = `VieNeu (${voices.vieneuVoices.length}) · EN · JA`;
+      } else {
+        pill.textContent = "Edge Neural (VI · EN · JA)";
+      }
+      const gpuPill = document.getElementById("gpuStatusPill");
+      if (gpuPill) {
+        gpuPill.textContent = gpuStatus.gpu ? `🚀 ${gpuStatus.encoderLabel}` : `⚙️ ${gpuStatus.encoderLabel}`;
+      }
+
+      const sel = document.getElementById("projectSelect");
+      sel.innerHTML = (projList.projects || [])
+        .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`)
+        .join("");
+
+      sel.addEventListener("change", () => loadProject(sel.value));
+      const firstId = projList.projects?.[0]?.id || "demo-benh-vien";
+      await loadProject(firstId);
+    }
+
+    async function loadProject(id) {
+      project = await fetch(`/api/projects/${encodeURIComponent(id)}`).then((r) => r.json());
+      await preloadCustomAssets(project);
+      document.getElementById("chkPreviewCaptions").checked = Boolean(project?.settings?.burnCaptions);
+      jumpToScene(0);
+    }
+
+    init();
+  </script>
+</body>
+</html>

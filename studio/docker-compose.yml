@@ -1,0 +1,20 @@
+services:
+  survival-studio:
+    build: .
+    container_name: survival-studio
+    restart: unless-stopped
+    ports:
+      - "4177:4177"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=4177
+      - STUDIO_USER=${STUDIO_USER:-admin}
+      - STUDIO_PASSWORD=${STUDIO_PASSWORD:-}
+    volumes:
+      - ./projects:/app/projects
+      - ./output:/app/output
+      - hf_cache:/data/hf-cache
+    shm_size: "1gb"
+
+volumes:
+  hf_cache:

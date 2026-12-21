@@ -1,0 +1,15 @@
+# Exclude heavy environments, generated videos, and private API keys
+studio/.venv/
+studio/node_modules/
+studio/output/
+studio/projects/
+studio/.ai-config.json
+studio/.env
+**/__pycache__/
+*.pyc
+*.log
+*.mp4
+*.wav
+*.tmp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,7 @@
+vieneu>=3.8.0
+onnxruntime>=1.20.0
+tokenizers>=0.20.0,<1.0
+edge-tts>=7.0.0
+soundfile>=0.12.1
+numpy>=1.26.0,<3.0
+scipy>=1.13.0

@@ -1,0 +1,12 @@
+{
+  "name": "man-thau-romance-studio",
+  "displayName": "Màn Thầu Romance Studio 2D",
+  "version": "1.0.0",
+  "description": "End-to-end automated 2D/2.5D Vietnamese romance & storytelling YouTube studio: writes ~30-min multi-chapter stories, generates 16:9 ChatGPT cinema illustrations, designs full-bleed creative thumbnails, synthesizes Ngọc Linh VieNeu-TTS audio, renders 1080p MP4s, and syncs exact SRT YouTube SEO.",
+  "author": "Màn Thầu Radio",
+  "suggestedPrompts": [
+    "Làm 3 tập truyện ngôn tình hiện đại hả hê lật kèo dài 30 phút (giọng Ngọc Linh)",
+    "Làm 2 tập truyện cổ đại xuyên không dài 30 phút với nhạc nền Ngũ Cung và tranh ChatGPT",
+    "Thiết kế lại thumbnail toàn khung sáng tạo và đồng bộ SEO YouTube cho thư mục truyện mới nhất"
+  ]
+}

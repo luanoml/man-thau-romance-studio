@@ -1,0 +1,14 @@
+{
+  "name": "survival-studio",
+  "version": "1.1.0",
+  "description": "Standalone Automated 2D Survival Story Animation Studio (Web UI + VieNeu-TTS + 1080p MP4 & Thumbnail Renderer)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "render": "node cli.mjs",
+    "demo": "node cli.mjs projects/demo-benh-vien.json --out output/demo-benh-vien.mp4 --thumb output/demo-benh-vien-thumb.png"
+  },
+  "dependencies": {
+    "playwright-core": "^1.51.1"
+  }
+}

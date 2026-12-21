@@ -1,0 +1,13 @@
+node_modules/
+.venv/
+.env
+.ai-config.json
+output/*.mp4
+output/*.wav
+output/*.srt
+output/*.png
+output/previews/
+projects/voices/
+__pycache__/
+*.pyc
+.DS_Store

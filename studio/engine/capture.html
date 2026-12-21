@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Survival Studio Capture Stage</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #05070b;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1920" height="1080"></canvas>
+  <script type="module">
+    import { renderStoryFrame, computeTimeline } from "./renderer.js";
+    import { renderThumbnail } from "./thumbnail.js";
+    import { preloadCustomAssets } from "./custom-assets.js";
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const params = new URLSearchParams(location.search);
+    const mode = params.get("mode") || "video";
+
+    let currentProject = null;
+
+    window.loadProject = async (project) => {
+      currentProject = project;
+      await preloadCustomAssets(currentProject);
+      if (mode === "thumbnail") {
+        canvas.width = 1280;
+        canvas.height = 720;
+        renderThumbnail(ctx, currentProject);
+      } else {
+        canvas.width = 1920;
+        canvas.height = 1080;
+        const tl = computeTimeline(currentProject);
+        window.DUR = tl.totalDuration;
+        renderStoryFrame(ctx, currentProject, 0);
+      }
+      window.READY = true;
+      return window.DUR || 0;
+    };
+
+    window.seekTo = (t) => {
+      if (!currentProject) return;
+      if (mode === "thumbnail") {
+        renderThumbnail(ctx, currentProject);
+      } else {
+        renderStoryFrame(ctx, currentProject, Number(t) || 0);
+      }
+    };
+
+    // Fast GPU-backed direct canvas JPEG export (avoids slow full-page screenshot IPC)
+    window.renderFrameJpeg = (t, quality = 0.91) => {
+      window.seekTo(t);
+      const dataUrl = canvas.toDataURL("image/jpeg", quality);
+      return dataUrl.slice(dataUrl.indexOf(",") + 1);
+    };
+
+    const projectUrl = params.get("project");
+    if (projectUrl) {
+      fetch(projectUrl)
+        .then((r) => r.json())
+        .then((proj) => window.loadProject(proj))
+        .catch((err) => {
+          console.error("Failed to load project:", err);
+          window.LOAD_ERROR = err.message;
+        });
+    } else {
+      window.STAGE_LOADED = true;
+    }
+  </script>
+</body>
+</html>
