@@ -89,7 +89,34 @@ Follow [Thumbnail & SEO Guide](./references/thumbnail-and-seo-guide.md) and adap
 3. Immediately after rendering finishes, re-run [sync_youtube_seo.mjs](./scripts/sync_youtube_seo.mjs) so every chapter timestamp in `SEO-YouTube.txt` matches the exact second-level timing of the rendered `.srt` file.
 4. Verify every release folder contains all 5 deliverables:
    - `<Slug>.mp4` (1080p H.264 + -14 LUFS mastered audio)
-   - `<Slug>.srt` (synced Vietnamese subtitles)
+   - `<Slug>.srt` (synced Vietnamese or Japanese subtitles)
    - `thumbnail.png` (visually QA'd 1280×720 full-bleed poster)
    - `anh-goc.png` (clean 16:9 master artwork)
    - `SEO-YouTube.txt` (ready-to-paste Title, Description with exact chapters, and Tags)
+
+---
+
+## 5. Japanese Market Mode (`ja-JP` · スカッと / 朗読 / 寝落ち)
+
+This studio natively supports producing high-RPM **Japanese YouTube storytelling channels** (e.g. **スカッと系 / ざまぁ** karma-reversal dramas, **修羅場** family/workplace twists, and **朗読・寝落ち** cozy bedtime stories) with zero extra setup!
+
+### Built-in Free Japanese Neural Voices (`studio/tts/vieneu_tts.py`)
+Set `lang: "ja"` in `buildStoryProject(...)` or configure `project.tts` directly:
+- `engine: "edge"`, `voice: "ja-JP-NanamiNeural"` — Natural female Japanese narrator (best all-around for スカッと & romance).
+- `engine: "edge"`, `voice: "ja-JP-KeitaNeural"` — Natural male Japanese narrator.
+- `engine: "edge"`, `voice: "en-US-AvaMultilingualNeural::ja"` — Soft warm female voice (ideal for bedtime healing / 朗読・寝落ち).
+- `engine: "edge"`, `voice: "en-US-AndrewMultilingualNeural::ja"` — Deep warm male voice.
+
+### Japanese Duration Math (~30 Minutes Standard)
+Natural Japanese narration runs at **~5.5 characters/second** (~330 characters/minute, excluding spaces):
+
+| Target Video Duration | Target Character Count (JA) | Chapters × Scenes | Avg Chars / Scene |
+| :--- | :--- | :--- | :--- |
+| **~30 minutes (Default)** | **9,500 – 10,200 chars** | **6 chapters × 6 scenes (36 scenes)** | ~265–285 chars |
+| ~15 minutes | 4,800 – 5,200 chars | 4 chapters × 5 scenes (20 scenes) | ~240–260 chars |
+
+### Japanese Localization, Thumbnails & SEO Checklist
+1. **Cultural Localization:** Use natural Japanese names (e.g. 桜井 美咲, 黒澤 蓮, 高橋 誠), Japanese currency (`万円` / `億円`), realistic Japanese settings (Tokyo penthouse, Kyoto autumn avenue, cherry blossom park, modern hospital, snowy bridge), and natural spoken Japanese narration (`です・ます` or literary `だ・である` consistent throughout).
+2. **Japanese Full-Bleed Thumbnails:** Pass `"lang": "ja"` and `"theme": "jp_sukatto_gold"` or `"jp_sakura_roudoku"` in your manifest to `compose_fullbleed_thumbs.mjs`. The script automatically preloads Japanese Google Fonts (`Shippori Mincho`, `Noto Serif JP`, `Zen Maru Gothic`, `Klee One`) so Kanji/Kana never fall back to harsh system fonts!
+3. **Japanese YouTube SEO:** Pass `"lang": "ja"` in your manifest to `sync_youtube_seo.mjs`. Use high-CTR Japanese YouTube bracket hooks (`【スカッと】`, `【朗読】`, `【修羅場】`, `【逆転劇】`, `【ざまぁ】`) and targeted Japanese tags (`スカッと, スカッとする話, 朗読, 寝落ち, 作業用BGM, 感動, 逆転劇, 2Dアニメ`) strictly under 500 chars.
+

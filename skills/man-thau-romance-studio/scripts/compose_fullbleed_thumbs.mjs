@@ -1,28 +1,14 @@
 /**
- * Portable Full-Bleed No-Template-Box Creative Thumbnail Composer & Painting Embedder.
+ * Portable Full-Bleed No-Template-Box Creative Thumbnail Composer & Painting Embedder (v1.1.0 — VN + JP Fonts).
  *
  * Usage:
  *   node compose_fullbleed_thumbs.mjs --manifest path/to/thumbs.json
  *
- * Manifest JSON format (array of items):
- * [
- *   {
- *     "projectPath": "path/to/project.json",
- *     "releaseDir": "path/to/release-folder",
- *     "artPath": "path/to/clean-16x9.png",
- *     "customBgId": "cgpt_art_01",
- *     "openFx": "sunbeams",
- *     "closeFx": "warm_bokeh",
- *     "theme": "ceo_sunset" | "emerald_gold" | "sapphire_star" | "ancient_aqua" | "sunny_sticker",
- *     "eyebrow": "Hiện Đại · Hả Hê Lật Kèo",
- *     "line1": "BỊ ÉP LY HÔN",
- *     "line2": "TRẮNG TAY",
- *     "subtitle": "Ba Tháng Sau Ngồi Ghế Chủ Tịch",
- *     "brand": "Màn Thầu Radio",
- *     "cx": 975,
- *     "maxW": 515
- *   }
- * ]
+ * Manifest JSON fields per item:
+ *   - lang: "vi" (default) | "ja"
+ *   - theme: "ceo_sunset" | "emerald_gold" | "sapphire_star" | "ancient_aqua" | "sunny_sticker" | "jp_sukatto_gold" | "jp_sakura_roudoku"
+ *   - projectPath, releaseDir, artPath, customBgId, openFx, closeFx
+ *   - eyebrow, line1, line2, subtitle, brand, cx, cy, maxW
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -73,6 +59,20 @@ const THEMES = {
     g2: ["#fda4af", "#fb7185", "#e11d48"], sub: "#ffffff", brand: "#fde68a",
     spark1: "#fef08a", spark2: "#fda4af", sticker: true,
   },
+  // High-CTR Japanese Sukatto (スカッと) crimson & molten gold
+  jp_sukatto_gold: {
+    haloInner: "rgba(38, 8, 22, 0.78)", haloMid: "rgba(62, 12, 32, 0.38)",
+    stroke: "rgba(42, 4, 16, 0.98)", eyebrow: "#fde047", line1: "#ffffff",
+    g2: ["#fffbeb", "#fde047", "#ef4444"], sub: "#ffe4e6", brand: "#fde68a",
+    spark1: "#fef08a", spark2: "#fb7185",
+  },
+  // Soft Japanese Roudoku / Healing (朗読・寝落ち) sakura & moonlight cream
+  jp_sakura_roudoku: {
+    haloInner: "rgba(24, 18, 48, 0.70)", haloMid: "rgba(44, 26, 68, 0.32)",
+    stroke: "rgba(26, 14, 46, 0.95)", eyebrow: "#fbcfe8", line1: "#ffffff",
+    g2: ["#fff1f2", "#fbcfe8", "#f472b6"], sub: "#fef3c7", brand: "#fde68a",
+    spark1: "#fbcfe8", spark2: "#fef08a", softJp: true,
+  },
 };
 
 // 1. Copy anh-goc.png & embed painting into opening/closing scenes
@@ -106,7 +106,7 @@ for (const item of manifest) {
   loaded.push({ item, dataUrl });
 }
 
-// 2. Render full-bleed thumbnails via Playwright
+// 2. Render full-bleed thumbnails via Playwright with BOTH Vietnamese & Japanese Google Fonts
 const launchOpts = { headless: true, args: ["--no-sandbox", "--disable-gpu-sandbox"] };
 if (process.platform === "win32") launchOpts.channel = "msedge";
 const browser = await chromium.launch(launchOpts);
@@ -116,25 +116,31 @@ await page.setContent(`<!doctype html>
 <html><head><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Dancing+Script:wght@700&family=Lora:ital,wght@0,600;0,700;1,600;1,700&family=Mali:ital,wght@0,700;1,700&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Dancing+Script:wght@700&family=Klee+One:wght@600&family=Lora:ital,wght@0,600;0,700;1,600;1,700&family=Mali:ital,wght@0,700;1,700&family=Noto+Serif+JP:wght@700;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Shippori+Mincho:wght@700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
 <style>body{margin:0;background:#000;overflow:hidden;}</style></head>
 <body><canvas id="c" width="1280" height="720"></canvas></body></html>`, { waitUntil: "networkidle" });
 
 await page.evaluate(async () => {
-  const sample = "ÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬĐÉÈẺẼẸÊẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÚÙỦŨỤƯỨỪỬỮỰÝỲỶỸỴ Màn Thầu Radio";
+  const sampleVi = "ÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬĐÉÈẺẼẸÊẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÚÙỦŨỤƯỨỪỬỮỰÝỲỶỸỴ Màn Thầu Radio";
+  const sampleJa = "スカッと逆転劇離婚社長復讐朗読寝落ちお嬢様感動修羅場ざまぁ物語";
   await Promise.all([
-    document.fonts.load('900 76px "Playfair Display"', sample),
-    document.fonts.load('700 48px "Dancing Script"', sample),
-    document.fonts.load('italic 700 38px "Lora"', sample),
-    document.fonts.load('800 72px "Baloo 2"', sample),
-    document.fonts.load('700 36px "Mali"', sample),
+    document.fonts.load('900 76px "Playfair Display"', sampleVi),
+    document.fonts.load('700 48px "Dancing Script"', sampleVi),
+    document.fonts.load('italic 700 38px "Lora"', sampleVi),
+    document.fonts.load('800 72px "Baloo 2"', sampleVi),
+    document.fonts.load('700 36px "Mali"', sampleVi),
+    document.fonts.load('900 76px "Noto Serif JP"', sampleJa),
+    document.fonts.load('800 72px "Shippori Mincho"', sampleJa),
+    document.fonts.load('900 68px "Zen Maru Gothic"', sampleJa),
+    document.fonts.load('600 38px "Klee One"', sampleJa),
   ]);
   await document.fonts.ready;
 });
 
 for (const { item, dataUrl } of loaded) {
-  const theme = THEMES[item.theme] || THEMES.ceo_sunset;
-  await page.evaluate(async ({ item, dataUrl, theme }) => {
+  const isJa = item.lang === "ja";
+  const theme = THEMES[item.theme] || (isJa ? THEMES.jp_sukatto_gold : THEMES.ceo_sunset);
+  await page.evaluate(async ({ item, dataUrl, theme, isJa }) => {
     const canvas = document.getElementById("c");
     const ctx = canvas.getContext("2d");
     const W = 1280, H = 720;
@@ -188,21 +194,27 @@ for (const { item, dataUrl } of loaded) {
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
 
-    const famMain = theme.sticker ? "Baloo 2" : "Playfair Display";
-    const famEyebrow = theme.sticker ? "Mali" : "Dancing Script";
-    const famSub = theme.sticker ? "Baloo 2" : "Lora";
+    const famMain = isJa
+      ? (theme.softJp || theme.sticker ? "Zen Maru Gothic" : "Noto Serif JP")
+      : (theme.sticker ? "Baloo 2" : "Playfair Display");
+    const famEyebrow = isJa
+      ? (theme.softJp ? "Klee One" : "Shippori Mincho")
+      : (theme.sticker ? "Mali" : "Dancing Script");
+    const famSub = isJa
+      ? "Shippori Mincho"
+      : (theme.sticker ? "Baloo 2" : "Lora");
 
     if (item.eyebrow) {
-      const sz = fitText(item.eyebrow, famEyebrow, "700", theme.sticker ? 30 : 40, maxW - 15, theme.sticker);
-      ctx.font = `${theme.sticker ? "italic " : ""}700 ${sz}px "${famEyebrow}", cursive`;
+      const sz = fitText(item.eyebrow, famEyebrow, isJa ? "700" : "700", isJa ? 34 : (theme.sticker ? 30 : 40), maxW - 15, !isJa && theme.sticker);
+      ctx.font = `${!isJa && theme.sticker ? "italic " : ""}700 ${sz}px "${famEyebrow}", serif`;
       ctx.lineWidth = 6; ctx.strokeStyle = theme.stroke;
       ctx.strokeText(item.eyebrow, 0, -155);
       ctx.fillStyle = theme.eyebrow;
       ctx.fillText(item.eyebrow, 0, -155);
     }
 
-    const l1Sz = fitText(item.line1, famMain, theme.sticker ? "800" : "900", 72, maxW);
-    ctx.font = `${theme.sticker ? "800" : "900"} ${l1Sz}px "${famMain}", serif`;
+    const l1Sz = fitText(item.line1, famMain, isJa ? "900" : (theme.sticker ? "800" : "900"), 72, maxW);
+    ctx.font = `${isJa ? "900" : (theme.sticker ? "800" : "900")} ${l1Sz}px "${famMain}", serif`;
     ctx.lineWidth = 11; ctx.strokeStyle = theme.stroke;
     ctx.shadowColor = "rgba(0,0,0,0.65)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 5;
     ctx.strokeText(item.line1, 0, -68);
@@ -210,8 +222,8 @@ for (const { item, dataUrl } of loaded) {
     ctx.fillText(item.line1, 0, -68);
     resetShadow();
 
-    const l2Sz = fitText(item.line2, famMain, theme.sticker ? "800" : "900", 84, maxW);
-    ctx.font = `${theme.sticker ? "800" : "900"} ${l2Sz}px "${famMain}", serif`;
+    const l2Sz = fitText(item.line2, famMain, isJa ? "900" : (theme.sticker ? "800" : "900"), 84, maxW);
+    ctx.font = `${isJa ? "900" : (theme.sticker ? "800" : "900")} ${l2Sz}px "${famMain}", serif`;
     ctx.lineWidth = 12; ctx.strokeStyle = theme.stroke;
     ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 20;
     ctx.strokeText(item.line2, 0, 20);
@@ -222,16 +234,16 @@ for (const { item, dataUrl } of loaded) {
     resetShadow();
 
     if (item.subtitle) {
-      const sSz = fitText(item.subtitle, famSub, "700", 33, maxW, !theme.sticker);
-      ctx.font = `${theme.sticker ? "" : "italic "}700 ${sSz}px "${famSub}", serif`;
+      const sSz = fitText(item.subtitle, famSub, "700", isJa ? 30 : 33, maxW, !isJa && !theme.sticker);
+      ctx.font = `${!isJa && !theme.sticker ? "italic " : ""}700 ${sSz}px "${famSub}", serif`;
       ctx.lineWidth = 7; ctx.strokeStyle = theme.stroke;
       ctx.strokeText(item.subtitle, 0, 96);
       ctx.fillStyle = theme.sub;
       ctx.fillText(item.subtitle, 0, 96);
     }
 
-    const brandText = `✦ ${item.brand || "Màn Thầu Radio"} ✦`;
-    ctx.font = `700 24px "Lora", serif`;
+    const brandText = `✦ ${item.brand || (isJa ? "スカッと朗読劇場" : "Màn Thầu Radio")} ✦`;
+    ctx.font = `700 24px "${isJa ? "Shippori Mincho" : "Lora"}", serif`;
     ctx.lineWidth = 5; ctx.strokeStyle = theme.stroke;
     ctx.strokeText(brandText, 0, 150);
     ctx.fillStyle = theme.brand;
@@ -240,7 +252,7 @@ for (const { item, dataUrl } of loaded) {
 
     drawSparkle(cx - maxW * 0.44, cy - 95, 8, theme.spark1);
     drawSparkle(cx + maxW * 0.46, cy + 35, 8, theme.spark2);
-  }, { item, dataUrl, theme });
+  }, { item, dataUrl, theme, isJa });
 
   const outThumb = path.join(item.releaseDir, "thumbnail.png");
   fs.writeFileSync(outThumb, await page.locator("#c").screenshot({ type: "png" }));

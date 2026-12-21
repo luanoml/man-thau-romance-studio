@@ -1,21 +1,33 @@
-# Màn Thầu Romance Studio 2D — Antigravity Skill & Plugin
+# Màn Thầu Romance Studio 2D (v1.1.0 — VN + JP) — Antigravity Skill & Plugin
 
-Bộ **Antigravity Plugin + Skill + 2D Engine trọn gói** giúp tự động sản xuất video truyện ngôn tình / kể chuyện hoạt hình **2D/2.5D Full HD 1080p dài ~30 phút** theo phong cách **Màn Thầu Radio** (`@manthauradio`):
+Bộ **Antigravity Plugin + Skill + 2D Engine trọn gói** giúp tự động sản xuất video truyện kể hoạt hình **2D/2.5D Full HD 1080p dài ~30 phút** cho cả **thị trường Việt Nam (Màn Thầu Radio)** lẫn **thị trường Nhật Bản (スカッと / 朗読・寝落ち)**:
 
-- **Kịch bản tự động chuẩn 30 phút** (~7.200–7.800 chữ, 6 chương · 36 phân cảnh, không câu giờ): Hiện đại hả hê lật kèo, Cổ đại xuyên không, Trọng sinh, Trung đại kỳ ảo, Chữa lành.
-- **Giọng đọc tiếng Việt tự nhiên Ngọc Linh (VieNeu-TTS)** + nhạc nền tùy biến (`romance` / `ancient` Ngũ Cung / `tense`) + chuẩn hóa âm thanh `-14 LUFS`.
-- **Engine 2D độc lập (`studio/`)**: 65+ bối cảnh (24 bối cảnh ngôn tình, cổ đại, trung đại, hiện đại mới nhất), đa dạng kiểu tóc/trang phục/đạo cụ (violin, mèo cam, kính gọng vàng, sáo ngọc, sách, máy ảnh...) & hiệu ứng ánh sáng/hạt (`sunbeams`, `fireflies`, `autumn_leaves`, `snow_gentle`, `starfall`, `petals`, `warm_bokeh`, `rain_heavy`).
+- **Kịch bản tự động chuẩn 30 phút (6 chương · 36 phân cảnh, không câu giờ):**
+  - 🇻🇳 **Tiếng Việt (`lang: "vi"`):** `7.200–7.800` từ — Hiện đại hả hê lật kèo, Cổ đại xuyên không, Trọng sinh, Trung đại kỳ ảo, Chữa lành.
+  - 🇯🇵 **Tiếng Nhật (`lang: "ja"` · Mới ở v1.1.0):** `9.500–10.200` ký tự — Thể loại **「スカッと系」(hả hê lật kèo)**, **「ざまぁ」**, **「修羅場」** & **「朗読・寝落ち」(truyện đọc ru ngủ)**.
+- **Giọng đọc tự nhiên miễn phí tích hợp sẵn:**
+  - 🇻🇳 **Ngọc Linh (VieNeu-TTS)**
+  - 🇯🇵 **`ja-JP-NanamiNeural`**, **`ja-JP-KeitaNeural`**, **`en-US-AvaMultilingualNeural::ja`** (Edge Neural) + nhạc nền tùy biến (`romance` / `ancient` Ngũ Cung / `tense`) chuẩn hóa `-14 LUFS`.
+- **Engine 2D độc lập (`studio/`)**: 65+ bối cảnh (24 bối cảnh ngôn tình, cổ đại, trung đại, hiện đại, hoa anh đào, lá ngân hạnh, cầu tuyết...), đa dạng kiểu tóc/trang phục/đạo cụ & hiệu ứng ánh sáng/hạt.
 - **Quy trình vẽ tranh 16:9 bằng ChatGPT / Nano Banana 3** nhúng trực tiếp làm cảnh mở/kết Ken Burns.
-- **Tạo Thumbnail toàn khung sáng tạo** (không dùng khung mẫu trắng, tự động nạp font tiếng Việt & QA trực quan).
-- **Xuất phụ đề `.srt` và đồng bộ chính xác mốc thời gian 6 chương vào `SEO-YouTube.txt`** (Title, Description, Tags ≤ 500 ký tự).
+- **Tạo Thumbnail toàn khung sáng tạo (không khung mẫu trắng):** Tự nạp font tiếng Việt (`Playfair Display`, `Dancing Script`, `Lora`, `Baloo 2`) và **font tiếng Nhật (`Shippori Mincho`, `Noto Serif JP`, `Zen Maru Gothic`, `Klee One`)**.
+- **Xuất phụ đề `.srt` và đồng bộ chính xác mốc thời gian 6 chương vào `SEO-YouTube.txt`** (hỗ trợ cả mẫu SEO Việt & Nhật, Tags ≤ 500 ký tự).
 
 ---
 
 ## Cách cài sang tài khoản / máy Antigravity khác (chỉ 1 câu nói!)
 
-Khi sang tài khoản hoặc máy tính mới, bạn chỉ cần gửi link GitHub của repo này cho Antigravity và nhắn đúng một câu:
+Khi sang tài khoản hoặc máy tính mới, bạn chỉ cần gửi link GitHub của repo này cho Antigravity và nhắn:
 
-> **"Hãy cài plugin/skill từ link GitHub này vào Antigravity cho tôi: `https://github.com/luanoml/man-thau-romance-studio.git`"**
+> **"Hãy cài plugin/skill từ link GitHub này vào Antigravity cho tôi: https://github.com/luanoml/man-thau-romance-studio.git"**
+
+### Sau khi cài xong — ví dụ câu lệnh sản xuất ngay
+
+**1. Làm kênh Việt Nam (Màn Thầu Radio):**
+> *"Làm 3 tập truyện ngôn tình hiện đại hả hê lật kèo dài 30 phút (giọng Ngọc Linh)"*
+
+**2. Làm kênh Nhật Bản (Thị trường スカッと / 朗読):**
+> *"Dùng skill `man-thau-romance-studio` ở chế độ Nhật Bản (`lang: "ja"`), viết giúp tôi 2 tập truyện thể loại スカッと (lật kèo nhà chồng / công sở) dài chuẩn ~30 phút (~9.800 ký tự tiếng Nhật), giọng `ja-JP-NanamiNeural`, vẽ tranh 16:9 bằng ChatGPT, làm thumbnail toàn khung font tiếng Nhật và xuất MP4 + SRT + SEO tiếng Nhật."*
 
 ### Hoặc cài thủ công bằng 2 dòng lệnh
 
@@ -33,20 +45,18 @@ cd ~/.gemini/config/plugins/man-thau-romance-studio/studio
 chmod +x setup.sh && ./setup.sh
 ```
 
-*(Hoặc chạy thẳng `install-windows.ps1` / `install.sh` sau khi tải repo về.)*
-
 ---
 
 ## Cấu trúc gói
 
 ```text
 man-thau-romance-studio/
-├── plugin.json                         # Manifest chuẩn Antigravity Plugin
-├── rules/AGENTS.md                     # Quy tắc thương hiệu luôn bật (giọng Ngọc Linh, 30 phút, thumbnail toàn khung)
+├── plugin.json                         # Manifest chuẩn Antigravity Plugin (v1.1.0 VN + JP)
+├── rules/AGENTS.md                     # Quy tắc luôn bật (VN Ngọc Linh / JP ja-JP-NanamiNeural, 30 phút, full-bleed)
 ├── skills/man-thau-romance-studio/
-│   ├── SKILL.md                        # Sổ tay vận hành chi tiết cho Antigravity Agent
+│   ├── SKILL.md                        # Sổ tay vận hành chi tiết cho Antigravity Agent (VN + JP Mode)
 │   ├── references/                     # Danh mục 65+ bối cảnh, nhân vật, đạo cụ, FX & chuẩn Thumbnail/SEO
-│   └── scripts/                        # Script dựng truyện, vẽ thumbnail, đồng bộ SEO & render hàng loạt
+│   └── scripts/                        # Script dựng truyện (VI/JA), vẽ thumbnail (VN/JP fonts), đồng bộ SEO & render batch
 ├── studio/                             # Mã nguồn sạch của Survival Studio 2D (không chứa API key hay video nặng)
 ├── install-windows.ps1                 # Bộ cài tự động 1 chạm cho Windows
 └── install.sh                          # Bộ cài tự động 1 chạm cho macOS/Linux

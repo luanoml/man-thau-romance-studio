@@ -1,6 +1,8 @@
 /**
- * Portable Story JSON Builder for Màn Thầu Romance Studio 2D.
- * Defaults to VieNeu-TTS voice "Ngọc Linh" and ~4.1 Vietnamese words/sec timing (~30 min = ~7,400 words).
+ * Portable Story JSON Builder for Màn Thầu Romance Studio 2D (v1.1.0 — Supports VI & JA).
+ *
+ * - lang: "vi" (default) -> VieNeu-TTS "Ngọc Linh", ~4.1 Vietnamese words/sec (~7,400 words ≈ 30 min)
+ * - lang: "ja"           -> Edge Neural "ja-JP-NanamiNeural", ~5.5 Japanese chars/sec (~9,900 chars ≈ 30 min)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -29,8 +31,10 @@ export const MCL = (id, e = "gentle_smile", p = "none") => ({
 export function buildStoryProject({
   id,
   title,
-  channelName = "Màn Thầu Radio",
-  voice = "Ngọc Linh",
+  lang = "vi",
+  channelName,
+  ttsEngine,
+  voice,
   bgmMood = "romance",
   fps = 15,
   mascot,
@@ -39,19 +43,27 @@ export function buildStoryProject({
   chapters = [],
   projectsDir = PROJECTS_DIR,
 }) {
+  const isJa = lang === "ja";
+  const resolvedEngine = ttsEngine || (isJa ? "edge" : "vieneu");
+  const resolvedVoice = voice || (isJa ? "ja-JP-NanamiNeural" : "Ngọc Linh");
+  const resolvedChannel = channelName || (isJa ? "スカッと朗読劇場" : "Màn Thầu Radio");
+
   fs.mkdirSync(projectsDir, { recursive: true });
   const scenes = [];
   let idx = 0;
+  let totalUnits = 0;
+
   for (const ch of chapters) {
     for (let bi = 0; bi < ch.beats.length; bi++) {
       const b = ch.beats[bi];
-      const text = b.text.trim().replace(/\s+/g, " ");
-      const words = text.split(/\s+/).length;
-      const estSec = Math.max(10, Math.round((words / 4.1) * 10) / 10);
+      const text = b.text.trim().replace(/\s+/g, isJa ? "" : " ");
+      const units = isJa ? text.replace(/\s+/g, "").length : text.split(/\s+/).length;
+      totalUnits += units;
+      const estSec = Math.max(10, Math.round((units / (isJa ? 5.5 : 4.1)) * 10) / 10);
       idx++;
       scenes.push({
         id: `s${idx}`,
-        title: `${ch.shortTitle} · Cảnh ${bi + 1}`,
+        title: `${ch.shortTitle} · ${isJa ? `シーン${bi + 1}` : `Cảnh ${bi + 1}`}`,
         background: b.bg,
         duration: estSec,
         narration: text,
@@ -76,20 +88,24 @@ export function buildStoryProject({
       });
     }
   }
-  const totalWords = scenes.reduce((s, sc) => s + sc.narration.split(/\s+/).length, 0);
-  const estMin = Math.round((totalWords / 4.1 / 60) * 10) / 10;
+
+  const totalSec = scenes.reduce((s, sc) => s + sc.duration, 0);
+  const estMin = Math.round((totalSec / 60) * 10) / 10;
   const project = {
     id,
     title,
-    channel: { name: channelName, mascot },
+    lang,
+    channel: { name: resolvedChannel, mascot },
     cast,
-    tts: { engine: "vieneu", voice, refAudio: "" },
+    tts: { engine: resolvedEngine, voice: resolvedVoice, refAudio: "" },
     settings: { fps, bgmMood, bgmLevel: 0.24, burnCaptions: false, encoder: "auto" },
     thumbnail,
     scenes,
   };
   const outPath = path.join(projectsDir, `${id}.json`);
   fs.writeFileSync(outPath, JSON.stringify(project, null, 2), "utf-8");
-  console.log(`BUILT ${id}: ${scenes.length} scenes | ${totalWords} words | est ~${estMin} min -> ${outPath}`);
-  return { outPath, totalWords, estMin };
+  console.log(
+    `BUILT ${id} [${lang.toUpperCase()} · ${resolvedVoice}]: ${scenes.length} scenes | ${totalUnits} ${isJa ? "chars" : "words"} | est ~${estMin} min -> ${outPath}`
+  );
+  return { outPath, totalUnits, estMin };
 }

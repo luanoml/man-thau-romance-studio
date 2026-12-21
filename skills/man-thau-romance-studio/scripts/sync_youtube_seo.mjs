@@ -1,22 +1,12 @@
 /**
- * Portable YouTube SEO Generator & Exact SRT Chapter Synchronizer.
+ * Portable YouTube SEO Generator & Exact SRT Chapter Synchronizer (v1.1.0 — Supports VI & JA).
  *
  * Usage:
  *   node sync_youtube_seo.mjs --manifest path/to/seo.json
  *
- * Manifest JSON format (array of items):
- * [
- *   {
- *     "projectPath": "path/to/project.json",
- *     "releaseDir": "path/to/release-folder",
- *     "slug": "Video-File-Slug",
- *     "ytTitle": "Tiêu Đề Hấp Dẫn | Màn Thầu Radio",
- *     "hook": "Mô tả 2 đoạn cảm xúc...",
- *     "tags": ["Màn Thầu Radio", "truyện ngôn tình hiện đại", "..."],
- *     "hashtags": "#ManThauRadio #NgonTinhHienDai #NgonTinhHE",
- *     "channelHandle": "Màn Thầu Radio (@manthauradio)"
- *   }
- * ]
+ * Manifest fields per item:
+ *   - lang: "vi" (default) | "ja"
+ *   - projectPath, releaseDir, slug, ytTitle, hook, tags, hashtags, channelHandle
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -54,6 +44,7 @@ function parseSrtTimes(srtPath) {
 
 for (const sp of specs) {
   const proj = JSON.parse(fs.readFileSync(sp.projectPath, "utf-8"));
+  const isJa = (sp.lang || proj.lang || "vi") === "ja";
   fs.mkdirSync(sp.releaseDir, { recursive: true });
   const srtPath = path.join(sp.releaseDir, `${sp.slug}.srt`);
   const srtTimes = parseSrtTimes(srtPath);
@@ -76,9 +67,36 @@ for (const sp of specs) {
     if (cand.length <= 490) tagStr = cand;
   }
 
-  const handle = sp.channelHandle || "Màn Thầu Radio (@manthauradio)";
-  const voice = proj.tts?.voice || "Ngọc Linh";
-  const content = `====================================================================
+  const voice = proj.tts?.voice || (isJa ? "ja-JP-NanamiNeural" : "Ngọc Linh");
+  const handle = sp.channelHandle || (isJa ? "スカッと朗読劇場" : "Màn Thầu Radio (@manthauradio)");
+
+  const content = isJa
+    ? `====================================================================
+YOUTUBE SEO メタデータ — ${handle}
+====================================================================
+
+1) タイトル (TITLE):
+${sp.ytTitle}
+
+2) 概要欄 (DESCRIPTION):
+${sp.hook}
+
+🎧 ナレーション：${voice} · 2D/2.5Dオリジナルイラスト
+⏱️ 再生時間：${fmtTime(totalDur)} ${srtTimes ? "（SRT字幕から自動同期済み）" : "（レンダリング前推定）"}
+
+📌 チャプター（目次）:
+${chapters.join("\n")}
+
+💖 ご視聴ありがとうございます！${handle}では、スカッとする逆転劇・感動ストーリー・寝落ち用朗読を毎週お届けしています。
+👉 気に入っていただけたら「高評価」「チャンネル登録」「通知オン」をぜひよろしくお願いします！
+💬 どのシーンが一番スカッとしましたか？コメント欄で教えてくださいね！
+
+${sp.hashtags || "#スカッと #スカッとする話 #朗読 #逆転劇 #寝落ち #2Dアニメ"}
+
+3) YOUTUBE タグ (${tagStr.length}/500文字):
+${tagStr}
+`
+    : `====================================================================
 BỘ THÔNG TIN ĐĂNG YOUTUBE CHUẨN SEO — ${handle.toUpperCase()}
 ====================================================================
 
@@ -105,5 +123,5 @@ ${tagStr}
 
   const outSeo = path.join(sp.releaseDir, "SEO-YouTube.txt");
   fs.writeFileSync(outSeo, content, "utf-8");
-  console.log(`WROTE SEO (${srtTimes ? "EXACT SRT" : "EST"}): ${outSeo} | dur=${fmtTime(totalDur)} | tags=${tagStr.length} chars`);
+  console.log(`WROTE SEO [${isJa ? "JA" : "VI"}] (${srtTimes ? "EXACT SRT" : "EST"}): ${outSeo} | dur=${fmtTime(totalDur)} | tags=${tagStr.length} chars`);
 }
