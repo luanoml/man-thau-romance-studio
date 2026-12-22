@@ -91,11 +91,15 @@ for (const item of manifest) {
     const bgId = item.customBgId || "custom_art_cover";
     proj.customBackgrounds = proj.customBackgrounds || {};
     proj.customBackgrounds[bgId] = { id: bgId, name: bgId, dataUrl };
-    if (proj.scenes && proj.scenes.length >= 2) {
-      proj.scenes[0].background = bgId;
-      proj.scenes[0].actors = [];
-      if (item.openFx) proj.scenes[0].fx = item.openFx;
-      proj.scenes[0].camera = { zoomStart: 1.0, zoomEnd: 1.07, panXStart: -12, panXEnd: 14, panYStart: 0, panYEnd: -8, shake: 0 };
+    if (proj.scenes && proj.scenes.length >= 1) {
+      // Keep scenes[0] dynamically animated for strong 00:00 viewer retention!
+      // Embed the clean cover painting ONLY on the final closing scene (unless embedOpening: true is explicitly requested).
+      if (item.embedOpening === true && proj.scenes.length >= 2) {
+        proj.scenes[0].background = bgId;
+        proj.scenes[0].actors = [];
+        if (item.openFx) proj.scenes[0].fx = item.openFx;
+        proj.scenes[0].camera = { zoomStart: 1.0, zoomEnd: 1.07, panXStart: -12, panXEnd: 14, panYStart: 0, panYEnd: -8, shake: 0 };
+      }
 
       const last = proj.scenes[proj.scenes.length - 1];
       last.background = bgId;

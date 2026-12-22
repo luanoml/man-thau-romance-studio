@@ -58,7 +58,7 @@ While writing the story JSONs, run image generation in parallel:
    - **Composition rule:** Place the heroine/subject on the **LEFT half (`x = 15%–52%`)** facing slightly right, leaving the **RIGHT half** open atmospheric scenery so thumbnail typography floats cleanly without blocking faces or props.
    - **Strict negatives:** `zero text, no letters, no titles, no logos, no watermark, pure anime/manhua painting (no real-life photos)`.
 3. Verify `BROWSER_HOST_FACTS` confirms visited origins and visually inspect every downloaded PNG with `read_file`.
-4. Copy each clean painting to `<release-folder>/anh-goc.png` AND embed it into the story JSON under `customBackgrounds` for `scenes[0]` (opening Ken Burns zoom-in, `actors: []`) and `scenes[last]` (closing Ken Burns zoom-out, `actors: []`).
+4. Copy each clean painting to `<release-folder>/anh-goc.png` AND embed it into the story JSON under `customBackgrounds` **ONLY for `scenes[last]`** (closing Ken Burns end-card, `actors: []`). **Keep `scenes[0]` 100% animated** with expressive 2D characters, poses, props, and dynamic background/FX right from `00:00` so the opening hook stays lively and engaging!
 
 ---
 

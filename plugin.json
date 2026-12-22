@@ -1,7 +1,7 @@
 {
   "name": "man-thau-romance-studio",
   "displayName": "Màn Thầu Romance Studio 2D (VN + JP)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "homepage": "https://github.com/luanoml/man-thau-romance-studio",
   "repository": "https://github.com/luanoml/man-thau-romance-studio",
   "description": "End-to-end automated 2D/2.5D YouTube storytelling studio for both Vietnamese (Ngọc Linh VieNeu-TTS) and Japanese (ja-JP-NanamiNeural Sukatto / Roudoku) channels: writes ~30-min 6-chapter stories, generates 16:9 ChatGPT cinema illustrations, designs full-bleed creative thumbnails with native VN/JP typography, renders 1080p MP4s, and syncs exact SRT YouTube SEO.",
