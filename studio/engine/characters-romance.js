@@ -206,6 +206,38 @@ export function drawRomanceCharacter(ctx, spec = {}, opts = {}) {
       ctx.ellipse(-24, -14, 7, 5, -0.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+    } else if (cfg.hairStyle === "side_fishtail") {
+      // Romantic side fishtail braid draped gracefully over one shoulder
+      for (let k = 0; k < 6; k++) {
+        ctx.beginPath();
+        ctx.ellipse(-18 - k * 2.5 + hairSway * 0.35, 10 + k * 19, 11.5 - k * 0.8, 12, 0.2, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = cfg.accentColor || "#fde68a";
+      ctx.beginPath(); ctx.arc(-32 + hairSway * 0.4, 122, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = hGrad;
+    } else if (cfg.hairStyle === "sleek_low_ponytail") {
+      // Elegant low executive ponytail tied with gold clasp
+      ctx.beginPath();
+      ctx.moveTo(-24, 2);
+      ctx.bezierCurveTo(-44, 26, -40 + hairSway * 0.8, 76, -24 + hairSway, 116);
+      ctx.quadraticCurveTo(-8 + hairSway * 0.5, 90, -10, 14);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fbbf24";
+      rr(ctx, -26, 4, 14, 7, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = hGrad;
+    } else if (cfg.hairStyle === "wavy_bob_pearl") {
+      // Soft shoulder-length wavy bob with pearl hairpin accent
+      ctx.beginPath();
+      ctx.moveTo(-28, -14);
+      ctx.bezierCurveTo(-42, 16, -34 + hairSway * 0.3, 44, -22 + hairSway * 0.3, 52);
+      ctx.quadraticCurveTo(0, 58, 22, 46);
+      ctx.bezierCurveTo(30, 24, 24, 2, 18, -14);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath(); ctx.arc(-20, -18, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-13, -15, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = hGrad;
     } else if (cfg.hairStyle === "bob") {
       ctx.beginPath();
       ctx.moveTo(-27, -14);
@@ -330,6 +362,59 @@ export function drawRomanceCharacter(ctx, spec = {}, opts = {}) {
       ctx.fillStyle = "#fbbf24";
       rr(ctx, -28, -tH + 1, 14, 7, 3); ctx.fill(); ctx.stroke();
       rr(ctx, 14, -tH + 1, 14, 7, 3); ctx.fill(); ctx.stroke();
+    }
+  } else if (cfg.outfitStyle === "trench_executive" || cfg.outfitStyle === "doctor_coat") {
+    // Crisp belted executive trench coat OR white medical doctor coat with lapel & ID badge
+    const isDoc = cfg.outfitStyle === "doctor_coat";
+    const cGrad = ctx.createLinearGradient(-26, -tH, 26, 76);
+    cGrad.addColorStop(0, isDoc ? "#ffffff" : topLight);
+    cGrad.addColorStop(1, isDoc ? "#e2e8f0" : topDark);
+    ctx.fillStyle = cGrad;
+    ctx.beginPath();
+    ctx.moveTo(-22, -tH + 4); ctx.lineTo(22, -tH + 4); ctx.lineTo(31, 74); ctx.quadraticCurveTo(0, 82, -31, 74); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Inner silk blouse / scrubs V
+    ctx.fillStyle = cfg.accentColor || (isDoc ? "#34d399" : "#fff1f2");
+    ctx.beginPath(); ctx.moveTo(-9, -tH + 4); ctx.lineTo(10, -tH + 4); ctx.lineTo(1, -tH + 44); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (!isDoc) {
+      // Belted waist buckle for executive trench coat
+      ctx.fillStyle = shadeHex(cfg.topColor, -28);
+      rr(ctx, -23, -26, 46, 9, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fbbf24";
+      rr(ctx, -5, -27, 10, 11, 2); ctx.fill(); ctx.stroke();
+    } else {
+      // Doctor ID badge on chest pocket
+      ctx.fillStyle = "#0284c7";
+      rr(ctx, 8, -tH + 22, 10, 13, 2); ctx.fill(); ctx.stroke();
+    }
+  } else if (cfg.outfitStyle === "ao_dai_modern" || cfg.outfitStyle === "evening_velvet") {
+    // Vietnamese modern Ao Dai with flowing front/back panels OR off-shoulder velvet gala gown
+    const isAoDai = cfg.outfitStyle === "ao_dai_modern";
+    if (isAoDai) {
+      // Wide flowing silk trousers underneath
+      ctx.fillStyle = cfg.bottomColor || "#fffbeb";
+      ctx.fillRect(-16, 20, 14, 72); ctx.strokeRect(-16, 20, 14, 72);
+      ctx.fillRect(2, 20, 14, 72); ctx.strokeRect(2, 20, 14, 72);
+    }
+    const gGrad = ctx.createLinearGradient(-36, -tH, 36, 88);
+    gGrad.addColorStop(0, topLight); gGrad.addColorStop(0.55, cfg.topColor); gGrad.addColorStop(1, topDark);
+    ctx.fillStyle = gGrad;
+    ctx.beginPath();
+    ctx.moveTo(-18, -tH + 6); ctx.lineTo(18, -tH + 6);
+    ctx.bezierCurveTo(24, -12, (isAoDai ? 28 : 46) + hairSway * 0.3, 60, (isAoDai ? 26 : 48) + hairSway * 0.35, 86);
+    ctx.quadraticCurveTo(0, 94, -(isAoDai ? 26 : 48) + hairSway * 0.25, 86);
+    ctx.bezierCurveTo(-(isAoDai ? 28 : 46), 60, -24, -12, -18, -tH + 6);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (isAoDai) {
+      // Mandarin silk collar + floral embroidered sash
+      ctx.fillStyle = cfg.accentColor || "#fde68a";
+      rr(ctx, -10, -tH - 1, 20, 8, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = cfg.accentColor || "#fde68a";
+      ctx.beginPath(); ctx.arc(6, -tH + 34, 6, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // Starlight shimmer belt on velvet evening gown
+      ctx.fillStyle = cfg.accentColor || "#e2e8f0";
+      rr(ctx, -18, -28, 36, 7, 3); ctx.fill(); ctx.stroke();
     }
   } else if (cfg.outfitStyle === "evening_dress" || cfg.outfitStyle === "skirt_top") {
     const isGown = cfg.outfitStyle === "evening_dress";
@@ -926,6 +1011,32 @@ function drawRomanceProp(ctx, prop, x, y, t, customPropImg, ink) {
     ctx.rotate(-0.65);
     ctx.fillStyle = "#6ee7b7"; lineStyle(ctx, 2.0, "#065f46");
     rr(ctx, -4, -56, 8, 68, 4); ctx.fill(); ctx.stroke();
+  } else if (prop === "briefcase") {
+    ctx.fillStyle = "#451a03"; lineStyle(ctx, 2.2, ink);
+    rr(ctx, -20, -10, 40, 26, 4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#451a03"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, -10, 7, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = "#fbbf24"; ctx.fillRect(-5, -2, 10, 5);
+  } else if (prop === "paintbrush") {
+    // Artist wooden palette + slender brush
+    ctx.fillStyle = "#d97706"; lineStyle(ctx, 2.0, ink);
+    ctx.beginPath(); ctx.ellipse(-2, 0, 18, 13, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    [[-10, -4, "#f43f5e"], [0, -6, "#fde047"], [8, -2, "#38bdf8"], [3, 6, "#34d399"]].forEach(([px, py, pc]) => {
+      ctx.fillStyle = pc; ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = "#78350f"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-6, 12); ctx.lineTo(18, -24); ctx.stroke();
+  } else if (prop === "champagne") {
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(0, -6); ctx.moveTo(-7, 12); ctx.lineTo(7, 12); ctx.stroke();
+    ctx.fillStyle = "rgba(254, 240, 138, 0.85)"; lineStyle(ctx, 1.8, "#f8fafc");
+    ctx.beginPath(); ctx.moveTo(-6, -34); ctx.lineTo(6, -34); ctx.lineTo(4, -6); ctx.lineTo(-4, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (prop === "stethoscope") {
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, -12, 14, 0, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, 16); ctx.stroke();
+    ctx.fillStyle = "#94a3b8"; lineStyle(ctx, 2.0, ink);
+    ctx.beginPath(); ctx.arc(0, 18, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   } else if (prop === "coffee_cup") {
     ctx.fillStyle = "#fff7ed";
     rr(ctx, -9, -14, 19, 22, 4); ctx.fill(); ctx.stroke();

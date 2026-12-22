@@ -769,6 +769,215 @@ export function drawRomanceBackground(ctx, bgId, opts = {}) {
       return true;
     }
 
+    case "luxury_yacht_sunset": {
+      const sky = ctx.createLinearGradient(0, 0, 0, 660);
+      sky.addColorStop(0, "#311042"); sky.addColorStop(0.45, "#be185d"); sky.addColorStop(0.8, "#fb923c"); sky.addColorStop(1, "#fef08a");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 660);
+      // Glowing golden sunset disc
+      const sun = ctx.createRadialGradient(1320, 560, 15, 1320, 560, 220);
+      sun.addColorStop(0, "#fffbeb"); sun.addColorStop(0.35, "rgba(253,224,71,0.85)"); sun.addColorStop(1, "rgba(251,146,60,0)");
+      ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(1320, 560, 220, 0, Math.PI * 2); ctx.fill();
+      // Shimmering sunset bay ocean
+      const sea = ctx.createLinearGradient(0, 640, 0, 830);
+      sea.addColorStop(0, "#7c2d12"); sea.addColorStop(0.5, "#3b0764"); sea.addColorStop(1, "#0f172a");
+      ctx.fillStyle = sea; ctx.fillRect(0, 640, W, 200);
+      for (let i = 0; i < 16; i++) {
+        ctx.fillStyle = "rgba(254, 240, 138, 0.38)";
+        ctx.fillRect(1180 + Math.sin(t + i) * 35 + (i % 3) * 45, 655 + i * 10, 95 - i * 3, 4);
+      }
+      // Teak yacht deck & white-chrome railing
+      ctx.fillStyle = "#78350f"; ctx.fillRect(0, 825, W, 255);
+      st(ctx, 3, "#451a03");
+      for (let y = 855; y < 1080; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fillRect(0, 720, W, 105);
+      st(ctx, 6, "#f8fafc"); ctx.beginPath(); ctx.moveTo(0, 720); ctx.lineTo(W, 720); ctx.stroke();
+      for (let x = 120; x < W; x += 240) { ctx.beginPath(); ctx.moveTo(x, 720); ctx.lineTo(x, 825); ctx.stroke(); }
+      drawBokeh(ctx, W, H, t, 18);
+      softVignette(ctx, W, H, 0.25);
+      return true;
+    }
+
+    case "private_art_gallery": {
+      const wall = ctx.createLinearGradient(0, 0, 0, 830);
+      wall.addColorStop(0, "#f8fafc"); wall.addColorStop(0.7, "#f1f5f9"); wall.addColorStop(1, "#e2e8f0");
+      ctx.fillStyle = wall; ctx.fillRect(0, 0, W, 830);
+      // Framed pastel art masterpieces with museum track spotlights
+      [[170, 180, 320, 410, "#fbcfe8", "#f472b6"], [760, 140, 400, 460, "#bae6fd", "#38bdf8"], [1410, 180, 340, 410, "#fde68a", "#f59e0b"]].forEach(([gx, gy, gw, gh, c1, c2]) => {
+        const sp = ctx.createRadialGradient(gx + gw / 2, gy - 40, 10, gx + gw / 2, gy + gh / 2, gw);
+        sp.addColorStop(0, "rgba(254,249,195,0.45)"); sp.addColorStop(1, "rgba(254,249,195,0)");
+        ctx.fillStyle = sp; ctx.fillRect(gx - 80, 0, gw + 160, 830);
+        ctx.fillStyle = "#b45309"; ctx.fillRect(gx - 12, gy - 12, gw + 24, gh + 24);
+        const artG = ctx.createLinearGradient(gx, gy, gx + gw, gy + gh);
+        artG.addColorStop(0, c1); artG.addColorStop(1, c2);
+        ctx.fillStyle = artG; ctx.fillRect(gx, gy, gw, gh);
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.beginPath(); ctx.arc(gx + gw * 0.55, gy + gh * 0.45, gw * 0.22, 0, Math.PI * 2); ctx.fill();
+      });
+      // Polished warm marble gallery floor
+      const fl = ctx.createLinearGradient(0, 830, 0, H);
+      fl.addColorStop(0, "#cbd5e1"); fl.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = fl; ctx.fillRect(0, 830, W, 250);
+      softVignette(ctx, W, H, 0.18);
+      return true;
+    }
+
+    case "luxury_jewelry_atelier": {
+      const bg = ctx.createLinearGradient(0, 0, 0, 830);
+      bg.addColorStop(0, "#fffbeb"); bg.addColorStop(0.55, "#fef3c7"); bg.addColorStop(1, "#fde68a");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 830);
+      // Tall Parisian golden-framed glass window arches
+      st(ctx, 8, "#b45309");
+      [340, 960, 1580].forEach((wx) => {
+        ctx.fillStyle = "rgba(255,255,255,0.62)";
+        ctx.beginPath(); ctx.arc(wx, 260, 210, Math.PI, 0); ctx.lineTo(wx + 210, 740); ctx.lineTo(wx - 210, 740); ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+      // Glowing crystal velvet jewelry showcases
+      [[180, 620, 360, 200], [1380, 620, 360, 200]].forEach(([sx, sy, sw, sh]) => {
+        ctx.fillStyle = "rgba(224,242,254,0.48)"; ctx.fillRect(sx, sy, sw, sh);
+        st(ctx, 4, "#d97706"); ctx.strokeRect(sx, sy, sw, sh);
+        ctx.fillStyle = "#881337"; ctx.fillRect(sx + 20, sy + sh - 55, sw - 40, 45);
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(sx + sw / 2, sy + sh - 70, 12, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = "#78350f"; ctx.fillRect(0, 825, W, 255);
+      drawBokeh(ctx, W, H, t, 24, ["rgba(255,255,255,0.45)", "rgba(253,224,71,0.35)", "rgba(186,230,253,0.35)"]);
+      softVignette(ctx, W, H, 0.2);
+      return true;
+    }
+
+    case "misty_pine_villa": {
+      const sky = ctx.createLinearGradient(0, 0, 0, 760);
+      sky.addColorStop(0, "#bae6fd"); sky.addColorStop(0.55, "#e0f2fe"); sky.addColorStop(1, "#fef3c7");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 760);
+      // Distant misty Da Lat hills & pine silhouettes
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath(); ctx.moveTo(0, 620); ctx.quadraticCurveTo(480, 380, 960, 560); ctx.quadraticCurveTo(1480, 340, W, 580); ctx.lineTo(W, 840); ctx.lineTo(0, 840); ctx.closePath(); ctx.fill();
+      for (let i = 0; i < 18; i++) {
+        const px = i * 115 + 30;
+        const ph = 180 + (i % 4) * 55;
+        ctx.fillStyle = i % 2 === 0 ? "#14532d" : "#166534";
+        ctx.beginPath(); ctx.moveTo(px, 760 - ph); ctx.lineTo(px - 46, 760); ctx.lineTo(px + 46, 760); ctx.closePath(); ctx.fill();
+      }
+      // Drifting golden morning mist layer
+      const mist = ctx.createLinearGradient(0, 520, 0, 820);
+      mist.addColorStop(0, "rgba(255,255,255,0)"); mist.addColorStop(0.55, "rgba(255,251,235,0.58)"); mist.addColorStop(1, "rgba(255,255,255,0.12)");
+      ctx.fillStyle = mist; ctx.fillRect(0, 520, W, 300);
+      // Warm pine-wood villa balcony & hydrangea blooms
+      ctx.fillStyle = "#78350f"; ctx.fillRect(0, 815, W, 265);
+      st(ctx, 6, "#451a03"); ctx.beginPath(); ctx.moveTo(0, 740); ctx.lineTo(W, 740); ctx.stroke();
+      for (let x = 80; x < W; x += 180) { ctx.beginPath(); ctx.moveTo(x, 740); ctx.lineTo(x, 815); ctx.stroke(); }
+      [[160, 760, "#f472b6"], [240, 785, "#a78bfa"], [1680, 770, "#f472b6"], [1760, 790, "#60a5fa"]].forEach(([hx, hy, hc]) => {
+        ctx.fillStyle = hc; ctx.beginPath(); ctx.arc(hx, hy, 36, 0, Math.PI * 2); ctx.fill();
+      });
+      softVignette(ctx, W, H, 0.22);
+      return true;
+    }
+
+    case "grand_concert_stage": {
+      const bg = ctx.createLinearGradient(0, 0, 0, 840);
+      bg.addColorStop(0, "#1c0a14"); bg.addColorStop(0.55, "#450a1e"); bg.addColorStop(1, "#1e1b2e");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 840);
+      // Dramatic warm golden stage spotlight beams
+      [480, 960, 1440].forEach((lx) => {
+        const g = ctx.createLinearGradient(lx, 0, lx, 840);
+        g.addColorStop(0, "rgba(254,240,138,0.42)"); g.addColorStop(1, "rgba(254,240,138,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(lx - 45, 0); ctx.lineTo(lx + 45, 0); ctx.lineTo(lx + 240, 840); ctx.lineTo(lx - 240, 840); ctx.closePath(); ctx.fill();
+      });
+      // Glossy black grand piano silhouette on right stage
+      ctx.fillStyle = "#09090b";
+      ctx.beginPath(); ctx.moveTo(1280, 620); ctx.quadraticCurveTo(1540, 560, 1690, 645); ctx.lineTo(1690, 740); ctx.lineTo(1280, 740); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(1290, 695, 190, 18);
+      ctx.fillStyle = "#09090b"; ctx.fillRect(1310, 740, 18, 95); ctx.fillRect(1630, 740, 18, 95);
+      // Polished walnut concert hall stage floor
+      const stg = ctx.createLinearGradient(0, 830, 0, H);
+      stg.addColorStop(0, "#78350f"); stg.addColorStop(1, "#451a03");
+      ctx.fillStyle = stg; ctx.fillRect(0, 830, W, 250);
+      drawBokeh(ctx, W, H, t, 26);
+      softVignette(ctx, W, H, 0.34);
+      return true;
+    }
+
+    case "ancient_imperial_study": {
+      const bg = ctx.createLinearGradient(0, 0, 0, 830);
+      bg.addColorStop(0, "#27140b"); bg.addColorStop(0.6, "#451a03"); bg.addColorStop(1, "#1c0f08");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 830);
+      // Circular ancient lattice moon-window glowing warm gold
+      ctx.save();
+      ctx.fillStyle = "#fef3c7"; ctx.shadowColor = "#fbbf24"; ctx.shadowBlur = 45;
+      ctx.beginPath(); ctx.arc(960, 380, 240, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      st(ctx, 8, "#78350f");
+      ctx.beginPath(); ctx.arc(960, 380, 240, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(720, 380); ctx.lineTo(1200, 380); ctx.moveTo(960, 140); ctx.lineTo(960, 620); ctx.stroke();
+      // Imperial scroll bookshelves left & right
+      [[80, 140, 380, 680], [1460, 140, 380, 680]].forEach(([bx, by, bw, bh]) => {
+        ctx.fillStyle = "#291408"; ctx.fillRect(bx, by, bw, bh);
+        st(ctx, 5, "#92400e"); ctx.strokeRect(bx, by, bw, bh);
+        for (let sy = by + 110; sy < by + bh; sy += 120) {
+          ctx.beginPath(); ctx.moveTo(bx, sy); ctx.lineTo(bx + bw, sy); ctx.stroke();
+          ctx.fillStyle = "#fde68a"; ctx.fillRect(bx + 24, sy - 42, 95, 36);
+          ctx.fillStyle = "#b91c1c"; ctx.fillRect(bx + 140, sy - 50, 85, 44);
+        }
+      });
+      ctx.fillStyle = "#3b1c0c"; ctx.fillRect(0, 825, W, 255);
+      drawBokeh(ctx, W, H, t, 18, ["rgba(253,224,71,0.28)", "rgba(251,146,60,0.22)"]);
+      softVignette(ctx, W, H, 0.36);
+      return true;
+    }
+
+    case "rooftop_sky_bar": {
+      const sky = ctx.createLinearGradient(0, 0, 0, 760);
+      sky.addColorStop(0, "#020617"); sky.addColorStop(0.55, "#1e1b4b"); sky.addColorStop(1, "#4c1d95");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 760);
+      // Twinkling city skyscrapers skyline
+      for (let i = 0; i < 24; i++) {
+        const bx = i * 85 - 10;
+        const bh = 160 + ((i * 73) % 340);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(bx, 760 - bh, 72, bh);
+        for (let wy = 780 - bh; wy < 740; wy += 26) {
+          if ((i + wy) % 3 === 0) {
+            ctx.fillStyle = (i + wy) % 2 === 0 ? "#fde047" : "#38bdf8";
+            ctx.fillRect(bx + 14, wy, 12, 12); ctx.fillRect(bx + 42, wy, 12, 12);
+          }
+        }
+      }
+      // Overhead golden fairy string lights
+      st(ctx, 2, "rgba(254,240,138,0.5)");
+      ctx.beginPath(); ctx.moveTo(0, 120); ctx.quadraticCurveTo(960, 260, W, 110); ctx.stroke();
+      for (let i = 1; i < 16; i++) {
+        const lx = i * 120;
+        const ly = 120 + Math.sin((i / 16) * Math.PI) * 115;
+        ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(lx, ly, 8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(0, 810, W, 270);
+      drawBokeh(ctx, W, H, t, 24);
+      softVignette(ctx, W, H, 0.32);
+      return true;
+    }
+
+    case "sunlit_bakery_patisserie": {
+      const bg = ctx.createLinearGradient(0, 0, 0, 825);
+      bg.addColorStop(0, "#fff7ed"); bg.addColorStop(0.55, "#ffedd5"); bg.addColorStop(1, "#fed7aa");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 825);
+      // Striped warm rose-cream awning & tall sunlit window
+      for (let i = 0; i < 16; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#e11d48" : "#fff1f2";
+        ctx.fillRect(i * 120, 0, 120, 95);
+      }
+      // Glass pastry display counter on right
+      ctx.fillStyle = "rgba(255,255,255,0.65)"; ctx.fillRect(1180, 560, 620, 265);
+      st(ctx, 5, "#b45309"); ctx.strokeRect(1180, 560, 620, 265);
+      [[1270, 660, "#fb7185"], [1420, 660, "#fde047"], [1580, 660, "#f472b6"], [1710, 660, "#a78bfa"]].forEach(([cx, cy, col]) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, 34, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = "#fffbeb"; ctx.fillRect(cx - 38, cy, 76, 22);
+      });
+      ctx.fillStyle = "#92400e"; ctx.fillRect(0, 825, W, 255);
+      drawBokeh(ctx, W, H, t, 20, ["rgba(254,240,138,0.35)", "rgba(251,146,60,0.22)"]);
+      softVignette(ctx, W, H, 0.18);
+      return true;
+    }
+
     default:
       return false;
   }
