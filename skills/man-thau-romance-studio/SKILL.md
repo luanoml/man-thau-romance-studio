@@ -83,17 +83,17 @@ node manga-studio/image_router.mjs plan --panels 30 --episode EP01
 
 ---
 
-## 4. High-CTR Thumbnails (VN Full-Bleed Poster · JP 3-Panel Manga) & Exact SRT-Synced SEO
+## 4. High-CTR Full-Bleed Twist Poster Thumbnails (VN + JP) & Exact SRT-Synced SEO
 
-1. **Choose the right thumbnail style by market (omitting `"Tập X"` / `"第X話"` on standalone episodes):**
-   - **Vietnamese (`lang: "vi"` — Default Full-Bleed Creative Poster):** Use `manga-studio/compose_fullbleed_thumbs.mjs` on ONE gorgeous 16:9 anime painting (subject on one half, open scenic space on the other — NO 3-panel boxes or template frames), floating multi-font Vietnamese calligraphy + bold serif (`Dancing Script` + `Playfair Display` + `Lora`) over a soft radial contrast halo + `✦ Màn Thầu Radio ✦`. Vary color themes (`autumn_warm`, `emerald_gold`, `ceo_sunset`, `sapphire_star`, `ancient_aqua`, `sunny_sticker`) and poses across episodes!
+1. **Default Thumbnail Style for BOTH Vietnamese (`vi`) and Japanese (`ja`) — Full-Bleed Twist Creative Poster (`compose_fullbleed_thumbs.mjs`):**
+   - Pick **1 high-impact dramatic twist scene straight from the episode's panels** (characters/shock/emotion cleanly framed on one side, open scenic area on the other — NO 3-panel boxes or rectangular templates).
+   - Float crisp multi-font typography over a soft radial contrast halo on the open half:
+     - **VN (`lang: "vi"`):** `Dancing Script` + `Playfair Display` + `Lora` + `✦ Màn Thầu Radio ✦` (themes: `autumn_warm`, `emerald_gold`, `ceo_sunset`, `sapphire_star`, `ancient_aqua`, `sunny_sticker`).
+     - **JP (`lang: "ja"`):** `Shippori Mincho` + `Noto Serif JP` + `✦ スカッと恋まんが ✦` (themes: `jp_sukatto_gold`, `jp_sakura_roudoku`).
      ```powershell
      node manga-studio/compose_fullbleed_thumbs.mjs --manifest <fullbleed_thumb.json>
      ```
-   - **Japanese (`lang: "ja"` — Default 3-Panel Manga Thumbnail):** Use `manga-studio/compose_manga_thumb.mjs` (`1280×720`, 3 comic panels + vertical yellow center banner).
-     ```powershell
-     node manga-studio/compose_manga_thumb.mjs --manifest <thumb_manifest.json>
-     ```
+   - Omit `"Tập X"` / `"第X話"` on standalone episodes. *(Optional 3-panel `compose_manga_thumb.mjs` remains available if explicitly requested.)*
    - **Mandatory visual QA via `read_file`** on every `thumbnail.png` to ensure zero text overlap on faces and zero black edges.
 2. Compute exact chapter start timestamps from `<Slug>.timeline.json` into `<Slug>.chapters.json`, then run:
    ```powershell
