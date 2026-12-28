@@ -24,5 +24,6 @@ When producing storytelling videos using `man-thau-romance-studio`, follow these
 6. **Thumbnails, Titles & Release Packaging:**
    - Use high-CTR **3-Panel Manga Thumbnails** (`compose_manga_thumb.mjs`, mandatory visual QA via `read_file`).
    - Do **not** include `"Tập X"` / `"Phần X"` / `"第X話"` on thumbnails or YouTube titles for standalone episodes.
+   - **YouTube Title Length (HARD LIMIT):** Every YouTube video title MUST be **strictly under 100 characters (`<= 100`, target `70–95` chars)** so YouTube never rejects or truncates it. (`sync_manga_seo.mjs` enforces `<= 100` chars automatically.)
    - Package every episode in `<NN-Slug>/` with `<Slug>.mp4`, `<Slug>.srt`, `thumbnail.png`, `anh-goc.png`, `SEO-YouTube.txt`, and `panels/`.
 7. **Content Safety & PC Power:** Keep all stories PG-13 / YouTube-safe. Never shut down the user's PC unless explicitly requested.

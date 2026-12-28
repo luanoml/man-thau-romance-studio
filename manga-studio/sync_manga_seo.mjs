@@ -39,11 +39,21 @@ for (const item of manifest) {
   const chapterLines = chapters.map((c, idx) => `${idx === 0 ? "00:00" : fmtTime(c.startSec)} ${c.title}`).join("\n");
   const tagsStr = (item.tags || []).join(", ");
 
+  // Enforce YouTube hard limit: video titles MUST be <= 100 characters (warn & smart-trim if exceeded)
+  const MAX_YT_TITLE = 100;
+  let safeTitle = (item.ytTitle || "").trim();
+  if (safeTitle.length > MAX_YT_TITLE) {
+    console.warn(`WARNING: ytTitle exceeded ${MAX_YT_TITLE} chars (${safeTitle.length}) -> trimming safely.`);
+    const cut = safeTitle.slice(0, MAX_YT_TITLE - 1);
+    const lastSpace = isJa ? -1 : cut.lastIndexOf(" ");
+    safeTitle = (lastSpace > 60 ? cut.slice(0, lastSpace) : cut).replace(/[\s—–\-:,、。]+$/, "") + "…";
+  }
+
   let body;
   if (isJa) {
     body = [
-      "=== YOUTUBE TITLE (タイトル) ===",
-      item.ytTitle,
+      `=== YOUTUBE TITLE (タイトル · ${safeTitle.length}/100 chars) ===`,
+      safeTitle,
       "",
       "=== DESCRIPTION (概要欄) ===",
       item.hook,
@@ -65,8 +75,8 @@ for (const item of manifest) {
     ].join("\n");
   } else {
     body = [
-      "=== TIÊU ĐỀ YOUTUBE ===",
-      item.ytTitle,
+      `=== TIÊU ĐỀ YOUTUBE (${safeTitle.length}/100 ký tự) ===`,
+      safeTitle,
       "",
       "=== MÔ TẢ VIDEO ===",
       item.hook,
@@ -88,5 +98,5 @@ for (const item of manifest) {
   fs.mkdirSync(item.releaseDir, { recursive: true });
   const outPath = path.join(item.releaseDir, "SEO-YouTube.txt");
   fs.writeFileSync(outPath, body, "utf-8");
-  console.log(`WROTE MANGA SEO [${isJa ? "JA" : "VN"}] (${exact ? "EXACT" : "EST"}): ${outPath} | dur=${fmtTime(durSec)} | tags=${tagsStr.length} chars`);
+  console.log(`WROTE MANGA SEO [${isJa ? "JA" : "VN"}] (${exact ? "EXACT" : "EST"}): ${outPath} | title=${safeTitle.length}/100 | dur=${fmtTime(durSec)} | tags=${tagsStr.length} chars`);
 }

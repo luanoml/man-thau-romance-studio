@@ -94,4 +94,5 @@ node manga-studio/image_router.mjs plan --panels 30 --episode EP01
    ```powershell
    node manga-studio/sync_manga_seo.mjs --manifest <seo_manifest.json>
    ```
+   - **YouTube Title Limit (MANDATORY):** Always keep `ytTitle` **under 100 characters (`<= 100`, ideally `70–95` chars)** and omit `"Tập X"` / `"第X話"` on standalone episodes. (`sync_manga_seo.mjs` validates and enforces `<= 100` chars automatically.)
 3. Verify release folder `<NN-Slug>/` contains `<Slug>.mp4`, `<Slug>.srt`, `thumbnail.png`, `anh-goc.png`, `SEO-YouTube.txt`, and `panels/`.

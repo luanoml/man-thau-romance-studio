@@ -1,7 +1,7 @@
 {
   "name": "man-thau-romance-studio",
   "displayName": "Màn Thầu Manga & Romance Studio v2 (VN + JP · GPU NVENC)",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "homepage": "https://github.com/luanoml/man-thau-romance-studio",
   "repository": "https://github.com/luanoml/man-thau-romance-studio",
   "description": "End-to-end automated Full-Color Light-Novel Manga Douga v2 studio for Vietnamese (Ngọc Linh VieNeu-TTS) and Japanese (ja-JP-NanamiNeural) channels: 5-10s viral cut pacing, silky 30fps 4K-supersampled Ken Burns, +30% large Netflix-style cinema subtitles (no bubbles, no mid-intro card), fused single-pass RTX GPU h264_nvenc acceleration, 4-tier $0-API style-locked image router (Flow NB3 -> NB2.1 -> NB2 Lite -> Local SDXL Animagine XL 4.0), 3-panel Manga Thumbnails, and SRT-synced YouTube SEO.",
