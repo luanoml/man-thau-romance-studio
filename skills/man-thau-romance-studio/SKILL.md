@@ -59,10 +59,17 @@ node manga-studio/image_router.mjs plan --panels 30 --episode EP01
 | **3** | `flow_nb2lite` | Google Flow Pro · `Nano Banana 2 Lite` (`1376×768`) | `0 credits` | `flow_manhwa_soft` (softer painterly manhwa) | ~500 / day |
 | **4** | `local_sdxl` | Local RTX GPU · `Animagine XL 4.0 Opt` (`1024×576`) | `0đ · ∞` | `local_animagine_xl4` (crisp modern anime) | Unlimited |
 
-### Style-Lock & Character Consistency Rules
+### Style-Lock, Expressive Acting & High-Contrast Art Direction Rules
 - **NEVER mix different `styleGroup`s in the same video** (do not mix Flow Anime with NB 2 Lite or Local SDXL inside one episode).
 - Only `flow_nb3` ↔ `flow_nb21` share `flow_anime_ln` for emergency mid-episode continuation.
-- Lock exact Character Visual DNA (hair color/cut, eye color, outfit) verbatim across every panel prompt, always ending with: `16:9 widescreen composition, completely clean artwork with NO text, NO speech bubbles, NO letters, NO numbers, NO UI.`
+- **High-Impact Viral Anime Expressions & Pop Contrast (MANDATORY — NO Flat/Mild Faces):**
+  - Model visual drama after top 500K–900K view channels (`ほわきゅん恋まんが`, `人生に瞬くヒカリ`): use **tight 65–80% frame-height close-ups** on emotional beats, **rich vibrant contrast & deeper shadows** (avoid pale, washed-out, hazy flat lighting!), and **vivid unmistakable facial acting**:
+    - *Shock / Karma Panic:* wide dilated trembling eyes, shrunken pupils, pale blue-grey dread shadow across brow, cold sweat drops, gasping mouth, recoiling posture.
+    - *Anger / Betrayal:* sharp deeply furrowed brows, fierce glaring eyes, clenched teeth, dramatic dynamic action (ripping papers, slammed desk, pointing finger).
+    - *Smug Villainess:* sly narrowed eyes, arrogant raised chin, wicked side-smirk.
+    - *Heartbreak / Moved:* glistening overflowing tears rolling down warm flushed cheeks, trembling lips, bright emotional eye catchlights.
+    - *Triumph / Healing Romance:* radiant confident eyes, luminous golden rim lighting, deep atmospheric bokeh separating characters sharply from the background.
+- Lock exact Character Visual DNA (hair color/cut, eye color, outfit) verbatim across every panel prompt, always ending with: `16:9 widescreen composition, rich vivid anime cel shading with crisp contrast and luminous rim lighting, completely clean artwork with NO text, NO speech bubbles, NO letters, NO numbers, NO UI.`
 - After generating on Flow, record usage (`node manga-studio/image_router.mjs mark-used --tier flow_nb3 --count 30`) or mark exhausted (`mark-exhausted --tier flow_nb3`).
 - For Tier 4 Local runs: `node manga-studio/image_router.mjs run-local --jobs <jobs.json>`.
 
@@ -86,8 +93,8 @@ node manga-studio/image_router.mjs plan --panels 30 --episode EP01
 ## 4. High-CTR Full-Bleed Twist Poster Thumbnails (VN + JP) & Exact SRT-Synced SEO
 
 1. **Default Thumbnail Style for BOTH Vietnamese (`vi`) and Japanese (`ja`) — Full-Bleed Twist Creative Poster (`compose_fullbleed_thumbs.mjs`):**
-   - Pick **1 high-impact dramatic twist scene straight from the episode's panels** (characters/shock/emotion cleanly framed on one side, open scenic area on the other — NO 3-panel boxes or rectangular templates).
-   - Float crisp multi-font typography over a soft radial contrast halo on the open half:
+   - Pick **1 high-impact dramatic twist scene straight from the episode's panels** with **strong vivid character expressions** cleanly framed on one side and an open scenic half on the other — NO 3-panel boxes or rectangular templates.
+   - Float crisp multi-font typography cleanly in the **eye-level center/upper-middle open half (`cy ≈ 325–355`, leaving the bottom-right corner 100% clear for YouTube's duration badge)** over a soft radial contrast halo:
      - **VN (`lang: "vi"`):** `Dancing Script` + `Playfair Display` + `Lora` + `✦ Màn Thầu Radio ✦` (themes: `autumn_warm`, `emerald_gold`, `ceo_sunset`, `sapphire_star`, `ancient_aqua`, `sunny_sticker`).
      - **JP (`lang: "ja"`):** `Shippori Mincho` + `Noto Serif JP` + `✦ スカッと恋まんが ✦` (themes: `jp_sukatto_gold`, `jp_sakura_roudoku`).
      ```powershell
