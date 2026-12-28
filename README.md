@@ -17,7 +17,9 @@ Bộ **Antigravity Plugin + Skill + Manga Studio v2 Engine trọn gói** giúp t
   3. **Tầng 3 (`flow_nb2lite`):** Google Flow Pro · `Nano Banana 2 Lite` (`1376×768`) · `0 tín dụng` · hệ nét `flow_manhwa_soft` (~500 ảnh/ngày).
   4. **Tầng 4 (`local_sdxl`):** **Vẽ Local bằng GPU NVIDIA** (`Animagine XL 4.0 Opt` nén `int8` chỉ ăn **~2.7 GB VRAM**, chạy gọn trên RTX 3050 6GB trở lên) · **∞ không giới hạn · 0 watermark**.
   - **Khóa phong cách từng tập:** Tự chọn 1 tầng đủ hạn mức cho toàn bộ tập, **tuyệt đối không trộn chéo** các model lệch nét trong cùng 1 video.
-- **Thumbnail Manga 3 khung nổi bật + SEO YouTube khớp đúng giây `.srt`** (không ghi `"Tập"` cho tập lẻ).
+- **Thumbnail chuẩn từng thị trường + SEO YouTube khớp đúng giây `.srt`** (tiêu đề luôn `< 100` ký tự, không ghi `"Tập"` cho tập lẻ):
+  - 🇻🇳 **Kênh Việt (`vi`):** **Thumbnail Poster 1 tranh toàn khung nghệ thuật** (`compose_fullbleed_thumbs.mjs` — nhân vật một bên, chữ nhiều font `Dancing Script` + `Playfair Display` + `Lora` nổi tự nhiên không khung hộp, gắn nhẹ `✦ Màn Thầu Radio ✦`).
+  - 🇯🇵 **Kênh Nhật (`ja`):** **Thumbnail Manga 3 khung** (`compose_manga_thumb.mjs` — cột chữ dọc vàng chuẩn `ほわきゅん恋まんが`).
 
 ---
 

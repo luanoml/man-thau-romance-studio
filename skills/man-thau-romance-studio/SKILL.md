@@ -83,13 +83,18 @@ node manga-studio/image_router.mjs plan --panels 30 --episode EP01
 
 ---
 
-## 4. High-CTR 3-Panel Manga Thumbnails & Exact SRT-Synced SEO
+## 4. High-CTR Thumbnails (VN Full-Bleed Poster · JP 3-Panel Manga) & Exact SRT-Synced SEO
 
-1. Compose the **3-panel Manga Thumbnail** (`1280×720`, omitting `"Tập X"` / `"第X話"` on standalone episodes):
-   ```powershell
-   node manga-studio/compose_manga_thumb.mjs --manifest <thumb_manifest.json>
-   ```
-   - Mandatory visual QA via `read_file` to ensure zero text overlap on faces.
+1. **Choose the right thumbnail style by market (omitting `"Tập X"` / `"第X話"` on standalone episodes):**
+   - **Vietnamese (`lang: "vi"` — Default Full-Bleed Creative Poster):** Use `manga-studio/compose_fullbleed_thumbs.mjs` on ONE gorgeous 16:9 anime painting (subject on one half, open scenic space on the other — NO 3-panel boxes or template frames), floating multi-font Vietnamese calligraphy + bold serif (`Dancing Script` + `Playfair Display` + `Lora`) over a soft radial contrast halo + `✦ Màn Thầu Radio ✦`. Vary color themes (`autumn_warm`, `emerald_gold`, `ceo_sunset`, `sapphire_star`, `ancient_aqua`, `sunny_sticker`) and poses across episodes!
+     ```powershell
+     node manga-studio/compose_fullbleed_thumbs.mjs --manifest <fullbleed_thumb.json>
+     ```
+   - **Japanese (`lang: "ja"` — Default 3-Panel Manga Thumbnail):** Use `manga-studio/compose_manga_thumb.mjs` (`1280×720`, 3 comic panels + vertical yellow center banner).
+     ```powershell
+     node manga-studio/compose_manga_thumb.mjs --manifest <thumb_manifest.json>
+     ```
+   - **Mandatory visual QA via `read_file`** on every `thumbnail.png` to ensure zero text overlap on faces and zero black edges.
 2. Compute exact chapter start timestamps from `<Slug>.timeline.json` into `<Slug>.chapters.json`, then run:
    ```powershell
    node manga-studio/sync_manga_seo.mjs --manifest <seo_manifest.json>
