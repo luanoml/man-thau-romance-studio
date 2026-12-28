@@ -13,3 +13,10 @@ studio/.env
 *.tmp
 .DS_Store
 Thumbs.db
+
+manga-studio/quota_state.json
+manga-studio/output/
+manga-studio/projects/
+manga-studio/benchmarks/
+manga-studio/ffmpeg-nvenc/
+

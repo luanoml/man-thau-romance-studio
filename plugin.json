@@ -1,14 +1,14 @@
 {
   "name": "man-thau-romance-studio",
-  "displayName": "Màn Thầu Romance Studio 2D (VN + JP)",
-  "version": "1.2.0",
+  "displayName": "Màn Thầu Manga & Romance Studio v2 (VN + JP · GPU NVENC)",
+  "version": "2.0.0",
   "homepage": "https://github.com/luanoml/man-thau-romance-studio",
   "repository": "https://github.com/luanoml/man-thau-romance-studio",
-  "description": "End-to-end automated 2D/2.5D YouTube storytelling studio for both Vietnamese (Ngọc Linh VieNeu-TTS) and Japanese (ja-JP-NanamiNeural Sukatto / Roudoku) channels: writes ~30-min 6-chapter stories, generates 16:9 ChatGPT cinema illustrations, designs full-bleed creative thumbnails with native VN/JP typography, renders 1080p MP4s, and syncs exact SRT YouTube SEO.",
+  "description": "End-to-end automated Full-Color Light-Novel Manga Douga v2 studio for Vietnamese (Ngọc Linh VieNeu-TTS) and Japanese (ja-JP-NanamiNeural) channels: 5-10s viral cut pacing, silky 30fps 4K-supersampled Ken Burns, +30% large Netflix-style cinema subtitles (no bubbles, no mid-intro card), fused single-pass RTX GPU h264_nvenc acceleration, 4-tier $0-API style-locked image router (Flow NB3 -> NB2.1 -> NB2 Lite -> Local SDXL Animagine XL 4.0), 3-panel Manga Thumbnails, and SRT-synced YouTube SEO.",
   "author": "Màn Thầu Radio",
   "suggestedPrompts": [
-    "Làm 3 tập truyện ngôn tình hiện đại hả hê lật kèo dài 30 phút (giọng Ngọc Linh)",
-    "Làm 2 tập truyện thị trường Nhật Bản thể loại スカッと dài 30 phút (giọng ja-JP-NanamiNeural, thumbnail font Nhật)",
-    "Thiết kế lại thumbnail toàn khung sáng tạo và đồng bộ SEO YouTube cho thư mục truyện mới nhất"
+    "Làm 1 tập truyện tranh ngôn tình hiện đại lật kèo dài 18 phút theo chuẩn Manga v2 (giọng Ngọc Linh, phụ đề điện ảnh to rõ, nhịp cắt 5–10s)",
+    "Làm 1 tập truyện thị trường Nhật Bản thể loại スカッと theo chuẩn Manga v2 (giọng ja-JP-NanamiNeural, phụ đề Nhật điện ảnh, GPU NVENC)",
+    "Kiểm tra hạn mức 4 tầng tạo ảnh và khóa phong cách cho tập mới"
   ]
 }
