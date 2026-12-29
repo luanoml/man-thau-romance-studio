@@ -82,10 +82,11 @@ node manga-studio/image_router.mjs plan --panels 30 --episode EP01
    node manga-studio/convert_to_v2.mjs --project <story.json> --panels <panels.json> --out <v2_script.json> --text-mode subtitle --target-cut-sec 7.5
    ```
    *(Pass `--text-mode bubble` ONLY if the user explicitly requests vertical Japanese manga bubbles; pass `--with-hook-card` ONLY if the user explicitly requests a split-screen intro card.)*
-2. Render 1080p 30fps MP4 + synced `.srt` + `.timeline.json` via fused single-pass **GPU `h264_nvenc`** (4K→1080p silky 30fps Ken Burns + `+30%` large cinema subtitles: `49–52px` VN `Be Vietnam Pro` / `50–54px` JP `Noto Sans JP`, White narration & Warm Cream-Gold dialogue):
+2. Render 1080p 30fps MP4 + synced `.srt` + `.timeline.json` via fused single-pass **GPU `hevc_nvenc` (H.265 `hvc1`, `-cq 27 -maxrate 2.8M` → ~350–500 MB per 35-min episode!)** with 4K→1080p silky 30fps Ken Burns + `+30%` large cinema subtitles (`49–52px` VN `Be Vietnam Pro` / `50–54px` JP `Noto Sans JP`, White narration & Warm Cream-Gold dialogue):
    ```powershell
    node manga-studio/render_manga_v2.mjs --script <v2_script.json> --out <release-folder>/<Slug>.mp4
    ```
+   *(Pass `--codec h264` if H.264 output is ever explicitly requested.)*
 3. Visually inspect 3–4 extracted frames from the rendered MP4 via `read_file` to verify crisp typography, zero watermarks, and clean artwork.
 
 ---

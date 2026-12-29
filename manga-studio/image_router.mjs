@@ -162,7 +162,7 @@ export function remainingForTier(tier, state) {
  */
 export function selectEpisodeTier(requiredPanels, opts = {}) {
   const state = loadQuotaState();
-  const { episodeId = "", forceTier = "", allowSameGroupFallback = true } = opts;
+  const { episodeId = "", forceTier = "", allowSameGroupFallback = true, allowLocal = false } = opts;
 
   if (forceTier) {
     const chosen = TIERS.find((t) => t.id === forceTier);
@@ -177,30 +177,40 @@ export function selectEpisodeTier(requiredPanels, opts = {}) {
   if (episodeId && state.episodeLocks[episodeId]) {
     const prevId = state.episodeLocks[episodeId].tierId;
     const prevTier = TIERS.find((t) => t.id === prevId);
-    if (prevTier && remainingForTier(prevTier, state) >= requiredPanels) {
+    if (prevTier && prevTier.provider === "flow" && remainingForTier(prevTier, state) >= requiredPanels) {
       return buildLockResult(prevTier, requiredPanels, state, episodeId, allowSameGroupFallback);
     }
   }
 
-  // Waterfall: pick the highest-ranked tier that can finish the ENTIRE episode in ONE style!
-  for (const tier of TIERS) {
-    if (tier.provider === "local" && !isLocalReady()) continue;
+  // FLOW-FIRST WATERFALL: exhaust ALL 3 Google Flow tiers (NB 3 -> NB 2.1 -> NB 2 Lite) before ever touching Local GPU!
+  const flowTiers = TIERS.filter((t) => t.provider === "flow");
+  for (const tier of flowTiers) {
     const rem = remainingForTier(tier, state);
     if (rem >= requiredPanels) {
       return buildLockResult(tier, requiredPanels, state, episodeId, allowSameGroupFallback);
     }
   }
 
-  // Emergency fallback: local if ready, otherwise whichever Flow tier still has remaining capacity
+  // If any Flow tier is not yet marked exhausted (soft cap buffer), still prefer Flow over Local!
+  const anyNonExhaustedFlow = flowTiers.find((t) => !(state.tiers[t.id] && state.tiers[t.id].exhausted));
+  if (anyNonExhaustedFlow) {
+    return buildLockResult(anyNonExhaustedFlow, requiredPanels, state, episodeId, allowSameGroupFallback);
+  }
+
+  // ALL 3 FLOW TIERS EXHAUSTED -> Require explicit user approval before switching to Local RTX GPU!
   const localTier = TIERS.find((t) => t.id === "local_sdxl");
-  if (isLocalReady()) {
+  if (allowLocal && isLocalReady()) {
     return buildLockResult(localTier, requiredPanels, state, episodeId, false);
   }
-  const anyAvail = TIERS.find((t) => remainingForTier(t, state) > 0);
-  if (anyAvail) {
-    return buildLockResult(anyAvail, requiredPanels, state, episodeId, allowSameGroupFallback);
-  }
-  throw new Error("All image tiers exhausted today and Local RTX 3050 engine is not installed.");
+  return {
+    episodeId: episodeId || "(unnamed)",
+    requiredPanels,
+    lockedTier: null,
+    needsUserApproval: true,
+    localReady: isLocalReady(),
+    message:
+      "ALL_FLOW_TIERS_EXHAUSTED: Đã dùng hết hạn mức cả 3 model Google Flow (NB 3, NB 2.1, NB 2 Lite) hôm nay. Hãy thông báo và hỏi ý kiến người dùng trước khi chuyển sang vẽ ảnh bằng GPU Local RTX 3050 (--allow-local)!",
+  };
 }
 
 function buildLockResult(tier, requiredPanels, state, episodeId, allowSameGroupFallback) {
@@ -286,7 +296,8 @@ if (isMain) {
     const panels = Number(argVal("--panels", "36"));
     const episodeId = argVal("--episode", "");
     const forceTier = argVal("--force-tier", "");
-    const plan = selectEpisodeTier(panels, { episodeId, forceTier });
+    const allowLocal = process.argv.includes("--allow-local");
+    const plan = selectEpisodeTier(panels, { episodeId, forceTier, allowLocal });
     console.log(JSON.stringify(plan, null, 2));
   } else if (cmd === "mark-used") {
     const tierId = argVal("--tier");

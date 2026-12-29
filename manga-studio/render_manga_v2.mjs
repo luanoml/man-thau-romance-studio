@@ -119,30 +119,45 @@ fs.mkdirSync(hookDir, { recursive: true });
 
 const t0 = Date.now();
 
-// Detect NVIDIA NVENC GPU acceleration (RTX 3050) for 4-6x faster 30fps H.264 rendering
-function detectVideoEncoder() {
+// Detect NVIDIA NVENC GPU acceleration (RTX 3050):
+//   - Intermediate clips: fast h264_nvenc
+//   - Final output: compact YouTube-ready H.265 (hevc_nvenc + hvc1 tag, ~350-500 MB per 35-min 1080p30 video!)
+function testEncoder(enc, extra = []) {
   try {
     const test = spawnSync(FFMPEG_BIN, [
       "-hide_banner", "-loglevel", "error",
       "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.1:r=30",
-      "-c:v", "h264_nvenc", "-preset", "p4", "-f", "null", "-",
+      "-c:v", enc, ...extra, "-f", "null", "-",
     ], { stdio: "ignore" });
-    if (test.status === 0) return "h264_nvenc";
-  } catch {}
-  return "libx264";
-}
-const VIDEO_ENC = detectVideoEncoder();
-function videoEncArgs(quality = "draft") {
-  if (VIDEO_ENC === "h264_nvenc") {
-    return quality === "final"
-      ? ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "19", "-b:v", "0", "-pix_fmt", "yuv420p"]
-      : ["-c:v", "h264_nvenc", "-preset", "p2", "-rc", "vbr", "-cq", "18", "-b:v", "0", "-pix_fmt", "yuv420p"];
+    return test.status === 0;
+  } catch {
+    return false;
   }
-  return quality === "final"
-    ? ["-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p"]
-    : ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p"];
 }
-console.log(`[Engine] Encoder: ${VIDEO_ENC} (${path.basename(FFMPEG_BIN)}) | TextMode: ${textMode} | Style tier: ${proj.imageSourceTier || "auto"} | Corner bleed trim: ${Boolean(proj.trimCornerBleed)}`);
+const HAS_H264_NVENC = testEncoder("h264_nvenc", ["-preset", "p4"]);
+const HAS_HEVC_NVENC = testEncoder("hevc_nvenc", ["-preset", "p4"]);
+const VIDEO_ENC = HAS_HEVC_NVENC ? "hevc_nvenc" : (HAS_H264_NVENC ? "h264_nvenc" : "libx264");
+const FINAL_CODEC = argVal("--codec", HAS_HEVC_NVENC ? "h265" : "h264");
+
+function videoEncArgs(quality = "draft") {
+  if (quality === "final") {
+    if (FINAL_CODEC === "h265" && HAS_HEVC_NVENC) {
+      return ["-c:v", "hevc_nvenc", "-tag:v", "hvc1", "-preset", "p4", "-rc", "vbr", "-cq", "27", "-maxrate", "2.8M", "-bufsize", "6M", "-b:v", "0", "-pix_fmt", "yuv420p"];
+    }
+    if (FINAL_CODEC === "h265") {
+      return ["-c:v", "libx265", "-tag:v", "hvc1", "-preset", "fast", "-crf", "26", "-pix_fmt", "yuv420p"];
+    }
+    if (HAS_H264_NVENC) {
+      return ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "25", "-maxrate", "3.5M", "-bufsize", "7M", "-b:v", "0", "-pix_fmt", "yuv420p"];
+    }
+    return ["-c:v", "libx264", "-preset", "fast", "-crf", "23", "-pix_fmt", "yuv420p"];
+  }
+  if (HAS_H264_NVENC) {
+    return ["-c:v", "h264_nvenc", "-preset", "p2", "-rc", "vbr", "-cq", "19", "-b:v", "0", "-pix_fmt", "yuv420p"];
+  }
+  return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p"];
+}
+console.log(`[Engine] Encoder: ${VIDEO_ENC} (final=${FINAL_CODEC} · ${path.basename(FFMPEG_BIN)}) | TextMode: ${textMode} | Style tier: ${proj.imageSourceTier || "auto"} | Corner bleed trim: ${Boolean(proj.trimCornerBleed)}`);
 
 // 1. Flatten all beats from scenes -> synthesize multi-voice TTS
 const flatBeats = [];
