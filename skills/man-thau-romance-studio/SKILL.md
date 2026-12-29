@@ -108,3 +108,6 @@ node manga-studio/image_router.mjs plan --panels 30 --episode EP01
    ```
    - **YouTube Title Limit (MANDATORY):** Always keep `ytTitle` **under 100 characters (`<= 100`, ideally `70–95` chars)** and omit `"Tập X"` / `"第X話"` on standalone episodes. (`sync_manga_seo.mjs` validates and enforces `<= 100` chars automatically.)
 3. Verify release folder `<NN-Slug>/` contains `<Slug>.mp4`, `<Slug>.srt`, `thumbnail.png`, `anh-goc.png`, `SEO-YouTube.txt`, and `panels/`.
+4. **Delivery & Google Drive Sync (LOCKED):**
+   - **Japanese (`lang: "ja"`):** Upload `<Slug>.mp4`, `<Slug>.srt`, `thumbnail.png`, `anh-goc.png`, and `SEO-YouTube.txt` into a matching subfolder under Google Drive **`ANTIGRANVITY - SEI`** (`15dbbv4Qc7MuZUyqUiwW6Y_mK7lsAQ5Si`) via `gdrive mutate mkdir` & `gdrive mutate upload`.
+   - **Vietnamese (`lang: "vi"`):** Keep locally ONLY on drive `E:` (`manga-studio/output/Kenh-Manga-VN/<NN-Slug>/`); do **not** upload Vietnamese videos to Google Drive.
